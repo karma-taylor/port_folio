@@ -1,5 +1,5 @@
-import { CASES } from "./data/case-manifest.js?v=20261025-eng3";
-import { setupNav } from "./nav.js?v=20261025-eng3";
+import { CASES } from "./data/case-manifest.js?v=20261201-perf1";
+import { setupNav } from "./nav.js?v=20261201-perf1";
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -51,7 +51,7 @@ function corePanel(project, position) {
         ${externalLink(project, "tlink tlink--quiet")}
       </div>
     </div>
-    <a class="case-panel__media" href="${href}" tabindex="-1" aria-hidden="true" data-track="case_open" data-track-label="${esc(project.slug)}-cover"><img src="${esc(project.cover)}" alt="" loading="${position ? "lazy" : "eager"}" /></a>
+    <a class="case-panel__media" href="${href}" tabindex="-1" aria-hidden="true" data-track="case_open" data-track-label="${esc(project.slug)}-cover"><img src="${esc(project.cover)}" alt="" loading="${position ? "lazy" : "eager"}" decoding="async" /></a>
   </article>`;
 }
 

@@ -45,7 +45,7 @@ export const CASES = [
       "Streamlit"
     ],
     "status": "代码案例",
-    "cover": "https://www.vinanverse.com/report-cover.png",
+    "cover": "./assets/covers/report-1.webp",
     "coverAlt": "日报自动化生成引擎项目封面",
     "live": null,
     "github": {
@@ -99,8 +99,8 @@ export const CASES = [
       "SheetJS 本地名单解析"
     ],
     "status": "公开演示原型",
-    "cover": "https://www.vinanverse.com/calendar-cover-auto.png",
-    "coverAlt": "工作日历协同系统项目封面",
+    "cover": "./assets/covers/calendar-1.webp",
+    "coverAlt": "项目排班协同系统界面",
     "live": {
       "type": "live",
       "href": "https://work-calendar-52c.pages.dev",
@@ -175,7 +175,7 @@ export const CASES = [
     "title": "资讯日报订阅系统（HamHome Daily Digest）",
     "titleLong": "资讯日报订阅系统（HamHome Daily Digest）",
     "statusLabel": "已上线",
-    "summary": "基于 Agent + RAG 思路的自动化资讯订阅平台，重点在于把多源信息稳定加工成可订阅、可复用、可按时送达的内容产品。",
+    "summary": "多源资讯的自动化订阅平台：模型负责重要度打分与摘要，失败时退回确定性规则；Workers 定时任务按订阅者本地时间送达网页与邮件。",
     "tagline": "多源资讯抓取、主题分栏，并定时生成可直接消费的结构化日报。",
     "role": "流程定义、信息结构与验证",
     "scenario": "多源行业资讯订阅与交付",
@@ -214,7 +214,7 @@ export const CASES = [
       "Cloudflare Pages"
     ],
     "status": "已上线",
-    "cover": "https://www.vinanverse.com/digest-cover-auto.png",
+    "cover": "./assets/covers/digest-1.webp",
     "coverAlt": "HamHome Daily Digest 项目封面",
     "live": {
       "type": "live",
@@ -232,10 +232,10 @@ export const CASES = [
     "index": "05",
     "slug": "money-distribute",
     "tier": "more",
-    "title": "轻松配钞（Money Distribute AI）",
-    "titleLong": "轻松配钞：薪资分配策略工具（Money Distribute AI）",
+    "title": "轻松配钞（Money Distribute）",
+    "titleLong": "轻松配钞：薪资分配策略工具（Money Distribute）",
     "statusLabel": "已上线",
-    "summary": "一款面向高规则密度场景的薪资分配策略工具。相比强调“贪心算法”，它更体现我如何把重复、易错的流程做成双端可用的小产品。",
+    "summary": "一款面向高规则密度场景的薪资分配策略工具：拆分规则写成一份共享模块，网页端与小程序复用同一口径，单笔与 Excel 批量结果都可复核。",
     "tagline": "批量计算发薪配钞方案，自动校验余数与贪心拆分结果。",
     "role": "规则抽象、双端交付与验收",
     "scenario": "薪资配钞与批量核对",
@@ -272,7 +272,7 @@ export const CASES = [
       "GitHub Pages"
     ],
     "status": "已上线",
-    "cover": "https://www.vinanverse.com/money-cover-auto.png",
+    "cover": "./assets/covers/money-1.webp",
     "coverAlt": "轻松配钞项目封面",
     "live": {
       "type": "live",
@@ -331,8 +331,8 @@ export const CASES = [
       "Hugging Face Spaces"
     ],
     "status": "已上线",
-    "cover": "https://www.vinanverse.com/fx-cover-auto.png",
-    "coverAlt": "汇率换算 Web 端项目封面",
+    "cover": "./assets/covers/fx-1.webp",
+    "coverAlt": "Weather FX Agent 的汇率换算 Web 端界面",
     "live": {
       "type": "live",
       "href": "https://karmacat-weather-fx-agent.hf.space",

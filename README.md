@@ -23,6 +23,15 @@
 node tools/build-case-pages.mjs
 ```
 
+图片：原图放在 `assets/src/`，线上只引用生成物（`assets/covers/*.webp`、`assets/og/*.jpg` 分享图、头像与二维码）。替换截图后运行：
+
+```bash
+python tools/optimize-images.py      # 需要 Pillow
+node tools/render-brand-assets.mjs    # 站点分享卡片与 apple-touch-icon
+```
+
+字体：拉丁字体（Manrope / DM Mono / Instrument Serif）以 latin 子集自托管在 `assets/fonts/`，中文走系统字体栈，不依赖 Google Fonts。
+
 ## 访问统计
 
 `analytics.js` 接入 [Umami Cloud](https://cloud.umami.is/)：
@@ -56,7 +65,8 @@ port_folio/
 ├─ CNAME                # GitHub Pages 自定义域名
 ├─ data/                # projects.js（内容源）与 case-manifest.js（生成）
 ├─ cases/               # 生成的案例页
-├─ tools/               # 案例页生成、封面截图与审查脚本
-├─ zuopinji/            # 旧路径兼容层
-└─ *.png / *.jpg / resume.pdf
+├─ assets/              # fonts、covers、og 分享图、src 原图、案例截图
+├─ tools/               # 案例页生成、图片优化与审查脚本
+├─ zuopinji/            # 旧路径跳转页
+└─ favicon.svg / resume.pdf
 ```

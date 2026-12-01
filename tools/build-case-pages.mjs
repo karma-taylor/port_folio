@@ -7,7 +7,7 @@ const source = await readFile(join(root, "data/projects.js"), "utf8");
 const dataUrl = `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`;
 const { PROJECTS: SOURCE_PROJECTS, PROJECT_MANAGEMENT_META = {} } = await import(dataUrl);
 
-const ASSET_VERSION = "20261025-eng3";
+const ASSET_VERSION = "20261201-perf1";
 const PROJECTS = [...SOURCE_PROJECTS]
   .sort((a, b) => (a.homeOrder ?? 99) - (b.homeOrder ?? 99))
   .map((project, position) => ({ ...project, index: String(position + 1).padStart(2, "0") }));
@@ -21,18 +21,18 @@ const routes = {
   report: "daily-report-engine",
 };
 const images = {
-  calendar: ["calendar-cover-auto.png", "calendar-cover.jpg"],
+  calendar: ["assets/covers/calendar-1.webp", "assets/covers/calendar-2.webp"],
   "enterprise-rag": ["assets/cases/enterprise-rag/qa.webp", "assets/cases/enterprise-rag/xray.webp", "assets/cases/enterprise-rag/admin.webp"],
-  digest: ["digest-cover-auto.png", "digest-cover.png"],
-  money: ["money-cover-auto.png", "money-cover.png"],
-  fx: ["fx-cover-auto.png", "fx-cover.jpg"],
-  report: ["report-cover.png"],
+  digest: ["assets/covers/digest-1.webp", "assets/covers/digest-2.webp"],
+  money: ["assets/covers/money-1.webp", "assets/covers/money-2.webp"],
+  fx: ["assets/covers/fx-1.webp", "assets/covers/fx-2.webp"],
+  report: ["assets/covers/report-1.webp"],
 };
 const origin = "https://www.vinanverse.com";
-const isLocalAsset = (file) => file.startsWith("assets/");
-const rootAsset = (file) => isLocalAsset(file) ? `./${file}` : `${origin}/${file}`;
-const caseAsset = (file) => isLocalAsset(file) ? `../../${file}` : `${origin}/${file}`;
-const socialAsset = (file) => `${origin}/${file}`;
+const rootAsset = (file) => `./${file}`;
+const caseAsset = (file) => `../../${file}`;
+const socialAsset = (project) => `${origin}/assets/og/${project.id}.jpg`;
+const headAssets = (base) => `<link rel="icon" href="${base}favicon.svg" type="image/svg+xml" /><link rel="apple-touch-icon" href="${base}assets/apple-touch-icon.png" /><link rel="preload" href="${base}assets/fonts/manrope-var.woff2" as="font" type="font/woff2" crossorigin />`;
 const evidenceNotice = (project) => project.id === "enterprise-rag"
   ? "公开合成数据界面；不包含真实企业文档、个人信息或私有评测数据。"
   : "公开项目截图；仅用于展示产品界面与信息结构。";
@@ -89,9 +89,12 @@ function action(link, label, className, track, slug) {
   return `<a class="${className}" href="${esc(link.href)}" target="_blank" rel="noopener noreferrer" data-track="${track}" data-track-label="${esc(slug)}">${esc(label)} <span aria-hidden="true">↗</span></a>`;
 }
 function screenshots(project) {
-  const files = images[project.id] || [];
+  const all = images[project.id] || [];
+  const files = all.length > 1 ? all.slice(1) : all;
+  const offset = all.length - files.length;
   const synthetic = project.id === "enterprise-rag";
-  return files.map((file, index) => {
+  return files.map((file, position) => {
+    const index = position + offset;
     const shot = synthetic ? ragShotMeta[index] : null;
     const alt = shot?.alt || `${project.cover?.alt || project.title} — ${index ? "补充界面" : "项目主界面"}`;
     const caption = shot?.caption || (index ? "补充界面" : "产品主界面");
@@ -191,7 +194,7 @@ function retrospectiveSection(project, number) {
 }
 function contactSection(project) {
   const slug = routes[project.id];
-  return `<section class="case-contact"><p class="eyebrow"><b>+</b> 联系</p><h2>想进一步了解这个项目？</h2><p>我可以现场演示规则、校验和验收过程，也可以聊聊它在你们业务里怎么落地。</p><div class="case-contact__actions"><a class="pill pill--solid" href="../../resume.pdf" download="郭伟南-简历.pdf" data-track="resume_download" data-track-label="case-${esc(slug)}">下载简历 PDF <span aria-hidden="true">↓</span></a><a class="pill" href="mailto:taylorkarma@163.com" data-track="email_click" data-track-label="case-${esc(slug)}">taylorkarma@163.com <span aria-hidden="true">↗</span></a><details class="qr-pop qr-pop--up"><summary class="pill" data-track="wechat_open" data-track-label="case-${esc(slug)}">微信 <span aria-hidden="true">+</span></summary><div class="qr-pop__panel"><img src="../../wechat-qr.png" alt="郭伟南的微信二维码" width="180" height="180" loading="lazy" /><span>扫码添加微信</span></div></details></div></section>`;
+  return `<section class="case-contact"><p class="eyebrow"><b>+</b> 联系</p><h2>想进一步了解这个项目？</h2><p>我可以现场演示规则、校验和验收过程，也可以聊聊它在你们业务里怎么落地。</p><div class="case-contact__actions"><a class="pill pill--solid" href="../../resume.pdf" download="郭伟南-简历.pdf" data-track="resume_download" data-track-label="case-${esc(slug)}">下载简历 PDF <span aria-hidden="true">↓</span></a><a class="pill" href="mailto:taylorkarma@163.com" data-track="email_click" data-track-label="case-${esc(slug)}">taylorkarma@163.com <span aria-hidden="true">↗</span></a><details class="qr-pop qr-pop--up"><summary class="pill" data-track="wechat_open" data-track-label="case-${esc(slug)}">微信 <span aria-hidden="true">+</span></summary><div class="qr-pop__panel"><img src="../../assets/wechat-qr.webp" alt="郭伟南的微信二维码" width="180" height="180" loading="lazy" /><span>扫码添加微信</span></div></details></div></section>`;
 }
 
 async function page(project, position) {
@@ -202,7 +205,7 @@ async function page(project, position) {
   const previous = PROJECTS[(position + PROJECTS.length - 1) % PROJECTS.length];
   const next = PROJECTS[(position + 1) % PROJECTS.length];
   const heroImage = caseAsset(images[project.id][0]);
-  const socialImage = socialAsset(images[project.id][0]);
+  const socialImage = socialAsset(project);
   const canonical = `${origin}/cases/${slug}/`;
   const github = linkByType(project, "github") || project.github;
   const live = linkByType(project, "live");
@@ -229,11 +232,12 @@ async function page(project, position) {
 <html lang="zh-CN"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><script>document.documentElement.classList.add("js");</script>
 <title>${esc(project.titleLong)} · 郭伟南作品集</title><meta name="description" content="${esc(details.summary || focus.tagline || project.hoverValue)}" />
 <link rel="canonical" href="${canonical}" /><meta property="og:type" content="article" /><meta property="og:title" content="${esc(project.titleLong)} · 郭伟南作品集" /><meta property="og:description" content="${esc(details.summary || focus.tagline || project.hoverValue)}" /><meta property="og:url" content="${canonical}" /><meta property="og:image" content="${socialImage}" />
-<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet" /><link rel="stylesheet" href="../../styles.css?v=${ASSET_VERSION}" />
+<meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="theme-color" content="#000000" />
+${headAssets("../../")}<link rel="stylesheet" href="../../styles.css?v=${ASSET_VERSION}" />
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name: project.titleLong, description: details.summary || focus.tagline, url: canonical, image: socialImage, author: { "@type": "Person", name: "郭伟南", alternateName: "Karma Taylor" } })}</script></head>
 <body class="case-page"><div class="grain" aria-hidden="true"></div><div class="bezel" aria-hidden="true"></div>
 <div class="navwrap" id="navwrap"><nav class="notch" id="topnav" aria-label="主导航"><div class="notch__side notch__side--left"><a href="../../#about">速览</a><a href="../../#experience">经历</a><a href="../../#work" aria-current="true">案例</a></div><a class="logo" href="../../" aria-expanded="false" aria-controls="topnav" aria-label="Vinan · 回到开屏 / 打开导航"><span>Vinan</span></a><div class="notch__side notch__side--right"><a href="../../#approach">方法</a><a href="../../#proof">证据</a><a href="../../#contact">联系</a></div></nav></div>
-<div class="page"><main><section class="case-hero"><div class="atmosphere" aria-hidden="true"></div><div class="view__bar"><a class="tlink tlink--back" href="../../#work">← 全部案例</a><span class="view__bar-right"><span class="eyebrow">案例 ${esc(project.index)} / ${String(PROJECTS.length).padStart(2, "0")}</span><a class="tlink tlink--back" href="../../resume.pdf" download="郭伟南-简历.pdf" data-track="resume_download" data-track-label="case-bar-${esc(slug)}">下载简历 <span aria-hidden="true">↓</span></a></span></div><p class="eyebrow reveal"><b>${esc(project.index)}</b> &amp; ${esc(project.statusLabel || "PROJECT CASE")}</p><h1 class="reveal">${titleMarkup(project.titleLong)}</h1><p class="reveal">${esc(focus.tagline || project.hoverValue)}</p><div class="case-actions reveal">${action(external, live ? "访问上线版本" : "查看 GitHub", "pill pill--solid", live ? "live_open" : "github_open", slug)}${live && github?.href ? action(github, "查看 GitHub", "pill", "github_open", slug) : ""}</div><figure class="case-hero-media reveal"><img src="${heroImage}" alt="${esc(project.cover?.alt || project.title)}" /><figcaption>${evidenceNotice(project)}</figcaption></figure></section>
+<div class="page"><main><section class="case-hero"><div class="atmosphere" aria-hidden="true"></div><div class="view__bar"><a class="tlink tlink--back" href="../../#work">← 全部案例</a><span class="view__bar-right"><span class="eyebrow">案例 ${esc(project.index)} / ${String(PROJECTS.length).padStart(2, "0")}</span><a class="tlink tlink--back" href="../../resume.pdf" download="郭伟南-简历.pdf" data-track="resume_download" data-track-label="case-bar-${esc(slug)}">下载简历 <span aria-hidden="true">↓</span></a></span></div><p class="eyebrow reveal"><b>${esc(project.index)}</b> &amp; ${esc(project.statusLabel || "PROJECT CASE")}</p><h1 class="reveal">${titleMarkup(project.titleLong)}</h1><p class="reveal">${esc(focus.tagline || project.hoverValue)}</p><div class="case-actions reveal">${action(external, live ? "访问上线版本" : "查看 GitHub", "pill pill--solid", live ? "live_open" : "github_open", slug)}${live && github?.href ? action(github, "查看 GitHub", "pill", "github_open", slug) : ""}</div><figure class="case-hero-media reveal"><img src="${heroImage}" fetchpriority="high" alt="${esc(project.cover?.alt || project.title)}" /><figcaption>${evidenceNotice(project)}</figcaption></figure></section>
 <div class="sheet sheet--case"><section class="case-intro shell" aria-label="案例速览"><div><p class="eyebrow"><b>+</b> 速览</p><p class="case-intro__summary">${esc(details.summary || project.hoverValue)}</p></div><dl class="case-snapshot">${snapshot.map(([label, value]) => `<div><dt class="eyebrow">${label}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl></section>
 ${bodySections}
 </div>

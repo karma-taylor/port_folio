@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /zuopinji/
+
+Sitemap: https://www.vinanverse.com/sitemap.xml

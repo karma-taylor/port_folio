@@ -2,14 +2,11 @@
   "name": "port_folio",
   "version": "1.0.0",
   "description": "郭伟南的作品集静态站点（解决方案工程师 / Agent 开发工程师），聚焦真实业务规则系统化、Agent 工作流与自动化落地案例。",
-  "main": "main.js",
   "type": "module",
-  "directories": {
-    "test": "tests"
-  },
   "scripts": {
-    "audit:home": "node ./tools/playwright-home-audit.mjs",
-    "test": "echo \"No automated test suite configured yet\""
+    "build": "node ./tools/build-case-pages.mjs",
+    "images": "python ./tools/optimize-images.py && node ./tools/render-brand-assets.mjs",
+    "audit:home": "node ./tools/playwright-home-audit.mjs"
   },
   "repository": {
     "type": "git",

@@ -15,16 +15,16 @@ export const PROJECTS = [
       "revision 校验拒绝多人协作时的静默覆盖",
     ],
     cover: {
-      src: "./calendar-cover-auto.png",
+      src: "./assets/covers/calendar-1.webp",
       version: "20260625-live-capture",
-      alt: "工作日历协同系统项目封面",
+      alt: "项目排班协同系统界面",
     },
     hoverValue:
       "把自然语言排班纳入“读取状态 → 预览校验 → 确认写入”的受控流程，让 AI 协作可执行、可拒绝、可审计。",
     hoverCta: {
       href: "https://work-calendar-52c.pages.dev",
       label: "访问演示",
-      aria: "访问工作日历协同系统演示",
+      aria: "访问项目排班协同系统演示",
     },
     tech: [
       { type: "ai", label: "Codex work-calendar Skill" },
@@ -41,7 +41,7 @@ export const PROJECTS = [
       { label: "身份数据", value: "Magic Link / 角色权限 / 匿名人员 ID" },
     ],
     flow: {
-      ariaLabel: "工作日历协同系统业务流程",
+      ariaLabel: "项目排班协同系统业务流程",
       steps: [
         { idx: "01", label: "读取状态" },
         { idx: "02", label: "解析意图" },
@@ -302,12 +302,12 @@ export const PROJECTS = [
       "定时推送替代高频手工汇总",
     ],
     cover: {
-      src: "./digest-cover-auto.png",
+      src: "./assets/covers/digest-1.webp",
       version: "20260625-live-capture",
       alt: "HamHome Daily Digest 项目封面",
     },
     hoverValue:
-      "把分散资讯整理成定时送达的结构化日报，用 Agent 思路替代重复摘要劳动。",
+      "把分散资讯整理成定时送达的结构化日报：模型打分可降级，按订阅者时区投递。",
     hoverCta: {
       href: "https://hamhome-digest-web.pages.dev/digest",
       label: "访问演示",
@@ -411,7 +411,7 @@ export const PROJECTS = [
         ],
       },
       summary:
-        "基于 Agent + RAG 思路的自动化资讯订阅平台，重点在于把多源信息稳定加工成可订阅、可复用、可按时送达的内容产品。",
+        "多源资讯的自动化订阅平台：模型负责重要度打分与摘要，失败时退回确定性规则；Workers 定时任务按订阅者本地时间送达网页与邮件。",
       links: [
         {
           type: "live",
@@ -434,15 +434,15 @@ export const PROJECTS = [
     size: "tall",
     status: "live",
     statusLabel: "已上线",
-    title: "轻松配钞（Money Distribute AI）",
-    titleLong: "轻松配钞：薪资分配策略工具（Money Distribute AI）",
+    title: "轻松配钞（Money Distribute）",
+    titleLong: "轻松配钞：薪资分配策略工具（Money Distribute）",
     outcomes: [
       "单笔与批量输入复用同一拆分口径",
       "网页端与小程序端复用同一拆分口径",
       "Excel 批量导入导出结果可复核",
     ],
     cover: {
-      src: "./money-cover-auto.png",
+      src: "./assets/covers/money-1.webp",
       version: "20260625-live-capture",
       alt: "轻松配钞项目封面",
     },
@@ -548,7 +548,7 @@ export const PROJECTS = [
         ],
       },
       summary:
-        "一款面向高规则密度场景的薪资分配策略工具。相比强调“贪心算法”，它更体现我如何把重复、易错的流程做成双端可用的小产品。",
+        "一款面向高规则密度场景的薪资分配策略工具：拆分规则写成一份共享模块，网页端与小程序复用同一口径，单笔与 Excel 批量结果都可复核。",
       links: [
         {
           type: "live",
@@ -579,9 +579,9 @@ export const PROJECTS = [
       "工具失败回传给模型解释，而不是让会话崩溃",
     ],
     cover: {
-      src: "./fx-cover-auto.png",
+      src: "./assets/covers/fx-1.webp",
       version: "20260625-live-capture",
-      alt: "汇率换算 Web 端项目封面",
+      alt: "Weather FX Agent 的汇率换算 Web 端界面",
     },
     hoverValue:
       "一个最小但完整的工具调用 Agent：模型决定何时查天气、何时查汇率，结果可复核；Web 端单独承担换算与弱网可用。",
@@ -717,7 +717,7 @@ export const PROJECTS = [
       "异常清单随结果一起输出，便于复核",
     ],
     cover: {
-      src: "./report-cover.png",
+      src: "./assets/covers/report-1.webp",
       version: "20260512-darkrep",
       alt: "日报自动化生成引擎项目封面",
     },
