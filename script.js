@@ -69,6 +69,180 @@ function moreRow(project) {
   </li>`;
 }
 
+function galleryCard(project) {
+  const href = `./cases/${project.slug}/`;
+  const results = (project.results || [])
+    .filter((item) => !(project.verification && item.label === "验证方式"))
+    .slice(0, 2)
+    .map((item) => `<li><small>${esc(item.label)}</small><strong>${esc(item.value)}</strong></li>`)
+    .join("");
+  return `<article class="gallery-card">
+    <a class="gallery-card__media" href="${href}" data-gallery-cursor data-track="case_open" data-track-label="${esc(project.slug)}-gallery-cover">
+      <img src="${esc(project.cover)}" alt="${esc(project.coverAlt || project.title)}" loading="lazy" decoding="async" />
+    </a>
+    <div class="gallery-card__body">
+      <div class="gallery-card__head">
+        <span class="eyebrow"><b>${esc(project.index)}</b> / ${String(CASES.length).padStart(2, "0")}</span>
+        <span class="eyebrow">${esc(project.statusLabel)}</span>
+      </div>
+      <h3 class="gallery-card__title"><a href="${href}" data-track="case_open" data-track-label="${esc(project.slug)}-gallery-title">${titleMarkup(project.title)}</a></h3>
+      <p class="gallery-card__tagline">${esc(project.tagline)}</p>
+      ${results ? `<ul class="gallery-card__results" aria-label="关键结果">${results}</ul>` : ""}
+      <div class="gallery-card__actions">
+        <a class="tlink" href="${href}" data-track="case_open" data-track-label="${esc(project.slug)}-gallery">阅读案例 <span aria-hidden="true">→</span></a>
+        ${externalLink(project, "tlink tlink--quiet")}
+      </div>
+    </div>
+  </article>`;
+}
+
+function setupWorkGallery() {
+  const listView = document.getElementById("workListView");
+  const galleryView = document.getElementById("workGalleryView");
+  const listBtn = document.getElementById("workListBtn");
+  const galleryBtn = document.getElementById("workGalleryBtn");
+  const track = document.getElementById("galleryTrack");
+  const progressBar = document.getElementById("galleryProgressBar");
+  const counterEl = document.getElementById("galleryCounter");
+  const prevBtn = document.getElementById("galleryPrev");
+  const nextBtn = document.getElementById("galleryNext");
+  const cursor = document.getElementById("galleryCursor");
+  if (!listView || !galleryView || !track) return;
+
+  track.innerHTML = CASES.map(galleryCard).join("");
+
+  let isDown = false;
+  let startX = 0;
+  let startScroll = 0;
+  let dragged = false;
+
+  const updateProgress = () => {
+    const maxScroll = Math.max(1, track.scrollWidth - track.clientWidth);
+    const ratio = Math.min(1, Math.max(0, track.scrollLeft / maxScroll));
+    if (progressBar) progressBar.style.transform = `translateX(${ratio * 316}%)`;
+    if (counterEl && CASES.length) {
+      const idx = Math.min(CASES.length, Math.max(1, Math.round(ratio * (CASES.length - 1)) + 1));
+      counterEl.textContent = `${String(idx).padStart(2, "0")} / ${String(CASES.length).padStart(2, "0")}`;
+    }
+  };
+
+  track.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || event.target.closest("a, button")) return;
+    isDown = true;
+    dragged = false;
+    startX = event.pageX;
+    startScroll = track.scrollLeft;
+    track.classList.add("is-dragging");
+    track.setPointerCapture?.(event.pointerId);
+  });
+
+  track.addEventListener("pointermove", (event) => {
+    if (!isDown) return;
+    const dx = event.pageX - startX;
+    if (Math.abs(dx) > 6) dragged = true;
+    track.scrollLeft = startScroll - dx * 1.25;
+  });
+
+  const endDrag = () => {
+    isDown = false;
+    track.classList.remove("is-dragging");
+  };
+  track.addEventListener("pointerup", endDrag);
+  track.addEventListener("pointercancel", endDrag);
+  track.addEventListener(
+    "click",
+    (event) => {
+      if (dragged) {
+        event.preventDefault();
+        dragged = false;
+      }
+    },
+    true
+  );
+
+  track.addEventListener(
+    "wheel",
+    (event) => {
+      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+        const atStart = track.scrollLeft <= 0 && event.deltaY < 0;
+        const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2 && event.deltaY > 0;
+        if (!atStart && !atEnd) {
+          event.preventDefault();
+          track.scrollLeft += event.deltaY * 1.15;
+        }
+      }
+    },
+    { passive: false }
+  );
+
+  const scrollByCard = (dir) => {
+    const first = track.querySelector(".gallery-card");
+    const step = first ? first.getBoundingClientRect().width + 22 : 420;
+    track.scrollBy({ left: dir * step, behavior: prefersReducedMotion ? "auto" : "smooth" });
+  };
+
+  track.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowRight") {
+      event.stopPropagation();
+      scrollByCard(1);
+    } else if (event.key === "ArrowLeft") {
+      event.stopPropagation();
+      scrollByCard(-1);
+    }
+  });
+
+  prevBtn?.addEventListener("click", () => scrollByCard(-1));
+  nextBtn?.addEventListener("click", () => scrollByCard(1));
+  track.addEventListener("scroll", updateProgress, { passive: true });
+
+  const cards = [...track.querySelectorAll(".gallery-card")];
+  const focusCard = (card) => {
+    track.classList.add("has-focus");
+    cards.forEach((item) => item.classList.toggle("is-focused", item === card));
+  };
+  const clearFocus = () => {
+    track.classList.remove("has-focus");
+    cards.forEach((item) => item.classList.remove("is-focused"));
+  };
+  cards.forEach((card) => {
+    card.addEventListener("pointerenter", () => focusCard(card));
+    card.addEventListener("focusin", () => focusCard(card));
+  });
+  track.addEventListener("pointerleave", clearFocus);
+  track.addEventListener("focusout", (event) => {
+    if (!track.contains(event.relatedTarget)) clearFocus();
+  });
+
+  const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (cursor && hasFinePointer && !prefersReducedMotion) {
+    track.querySelectorAll("[data-gallery-cursor]").forEach((media) => {
+      media.addEventListener("pointerenter", (event) => {
+        cursor.classList.add("is-active");
+        cursor.style.transform = `translate3d(${event.clientX - 44}px, ${event.clientY - 44}px, 0) scale(1)`;
+      });
+      media.addEventListener("pointermove", (event) => {
+        cursor.style.transform = `translate3d(${event.clientX - 44}px, ${event.clientY - 44}px, 0) scale(1)`;
+      });
+      media.addEventListener("pointerleave", () => cursor.classList.remove("is-active"));
+    });
+  }
+
+  const setMode = (mode) => {
+    const isGallery = mode === "gallery";
+    listView.hidden = isGallery;
+    galleryView.hidden = !isGallery;
+    listBtn?.setAttribute("aria-pressed", String(!isGallery));
+    galleryBtn?.setAttribute("aria-pressed", String(isGallery));
+    cursor?.classList.remove("is-active");
+    if (isGallery) {
+      updateProgress();
+    }
+  };
+
+  listBtn?.addEventListener("click", () => setMode("list"));
+  galleryBtn?.addEventListener("click", () => setMode("gallery"));
+}
+
 function renderCases() {
   const coreRoot = document.getElementById("coreCases");
   const moreRoot = document.getElementById("moreCases");
@@ -249,6 +423,7 @@ function setupViews() {
   window.addEventListener("hashchange", () => show(resolve()));
   document.addEventListener("keydown", (event) => {
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+    if (event.target instanceof HTMLElement && event.target.closest(".work-gallery__track")) return;
     const index = ids.indexOf(current);
     if (event.key === "ArrowRight" && index < ids.length - 1) location.hash = ids[index + 1];
     if (event.key === "ArrowLeft" && index > 0) location.hash = index - 1 === 0 ? "top" : ids[index - 1];
@@ -257,6 +432,7 @@ function setupViews() {
 }
 
 renderCases();
+setupWorkGallery();
 renderToolCloud();
 renderEvidenceTable();
 renderDemoList();

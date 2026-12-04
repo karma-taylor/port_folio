@@ -10,7 +10,6 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
 const OUTPUT_DIR = path.resolve(ROOT_DIR, "tmp-playwright-audit");
 const CHROME_PATH = "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const PORT = 4174;
 const HOST = "127.0.0.1";
 
 const MIME = {
@@ -21,56 +20,51 @@ const MIME = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
   ".svg": "image/svg+xml",
   ".pdf": "application/pdf",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
 };
 
 async function ensureOutputDir() {
   await fs.mkdir(OUTPUT_DIR, { recursive: true });
 }
 
-async function capture(page, name, locator = null) {
-  const target = locator ? page.locator(locator) : page;
-  await target.screenshot({
-    path: path.join(OUTPUT_DIR, `${name}.png`),
-  });
-}
-
-function resolveFilePath(requestUrl) {
-  const pathname = new URL(requestUrl, `http://${HOST}:${PORT}`).pathname;
-  const normalized = decodeURIComponent(pathname === "/" ? "/index.html" : pathname);
-  const resolved = path.resolve(ROOT_DIR, `.${normalized}`);
-  if (!resolved.startsWith(ROOT_DIR)) {
-    return null;
-  }
-  return resolved;
+async function capture(page, name) {
+  await page.screenshot({ path: path.join(OUTPUT_DIR, `${name}.png`) });
 }
 
 function createStaticServer() {
   return http.createServer(async (req, res) => {
-    const filePath = resolveFilePath(req.url || "/");
-    if (!filePath) {
+    const pathname = decodeURIComponent(new URL(req.url || "/", `http://${HOST}`).pathname);
+    let target = path.resolve(ROOT_DIR, `.${pathname}`);
+    const relative = path.relative(ROOT_DIR, target);
+    if (relative.startsWith("..") || path.isAbsolute(relative) || pathname.includes("\0")) {
       res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("forbidden");
       return;
     }
 
     try {
-      const stat = await fs.stat(filePath);
+      let stat = await fs.stat(target);
+      if (stat.isDirectory()) {
+        target = path.join(target, "index.html");
+        stat = await fs.stat(target);
+      }
       if (!stat.isFile()) {
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
         res.end("not found");
         return;
       }
-
-      const ext = path.extname(filePath).toLowerCase();
+      const ext = path.extname(target).toLowerCase();
       res.writeHead(200, {
         "Content-Type": MIME[ext] || "application/octet-stream",
-        "Cache-Control": "no-cache",
+        "Cache-Control": "no-store",
       });
-      createReadStream(filePath).pipe(res);
+      createReadStream(target).pipe(res);
     } catch {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
       res.end("not found");
@@ -82,7 +76,7 @@ async function startServer() {
   const server = createStaticServer();
   await new Promise((resolve, reject) => {
     server.once("error", reject);
-    server.listen(PORT, HOST, () => resolve());
+    server.listen(0, HOST, () => resolve());
   });
   return server;
 }
@@ -90,181 +84,162 @@ async function startServer() {
 async function main() {
   await ensureOutputDir();
   const server = await startServer();
+  const { port } = server.address();
+  const baseUrl = `http://${HOST}:${port}`;
+
+  const browser = await chromium.launch({
+    headless: true,
+    executablePath: CHROME_PATH,
+    args: ["--no-proxy-server"],
+  });
 
   try {
-    const browser = await chromium.launch({
-      headless: true,
-      executablePath: CHROME_PATH,
-      args: ["--no-proxy-server"],
-    });
-
     const page = await browser.newPage({
-      viewport: { width: 1512, height: 1400 },
+      viewport: { width: 1440, height: 900 },
       deviceScaleFactor: 1,
+      reducedMotion: "no-preference",
     });
 
-    const consoleMessages = [];
+    const consoleErrors = [];
+    const pageErrors = [];
+    const failedResponses = [];
+
     page.on("console", (message) => {
-      if (["error", "warning"].includes(message.type())) {
-        consoleMessages.push(`${message.type()}: ${message.text()}`);
+      if (message.type() === "error") consoleErrors.push(message.text());
+    });
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    page.on("response", (response) => {
+      if (response.status() >= 400 && response.url().startsWith(baseUrl)) {
+        failedResponses.push(`${response.status()} ${response.url()}`);
       }
     });
 
-    await page.goto(`http://${HOST}:${PORT}/`, { waitUntil: "domcontentloaded" });
-    await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(2200);
-
-    const heroStage = await page.locator(".projects-masthead").getAttribute("data-hero-stage");
-    const projectCount = await page.locator(".project-card").count();
-    if (await page.locator(".project-story-line").count() !== 5) {
-      throw new Error("project user-story card regression");
-    }
-
-    await capture(page, "01-home-initial");
-
-    const wechatTrigger = page.locator(".about-contact__item--wechat");
-    await wechatTrigger.scrollIntoViewIfNeeded();
-    await wechatTrigger.hover();
-    const qrLayer = page.locator("#wechatQrFloating");
-    if (!await qrLayer.evaluate((node) => node.classList.contains("is-visible") && Number(getComputedStyle(node).zIndex) > 1000000)) {
-      throw new Error("wechat QR top-layer regression");
-    }
-    await page.mouse.move(8, 8);
-    await page.evaluate(() => window.scrollTo(0, 0));
-
-    await page.mouse.move(760, 30);
+    // 1. Opening Stage (#home) + Notch nav
+    await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#home.is-active");
     await page.waitForTimeout(450);
-    await capture(page, "02-nav-expanded", ".os-topbar");
+    await capture(page, "01-stage-home");
 
-    await page.mouse.move(760, 360);
-    await page.waitForTimeout(380);
-    await capture(page, "03-hero-settled", ".projects-masthead");
+    await page.locator("#navwrap").hover();
+    await page.waitForTimeout(450);
+    await capture(page, "02-stage-notch-open");
 
-    await page.locator("#coreProjectsGrid .project-card").nth(1).scrollIntoViewIfNeeded();
-    await page.waitForTimeout(900);
-    await capture(page, "04-core-scroll");
+    // 2. About (#about) & Tool Cloud
+    await page.goto(`${baseUrl}/#about`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#about.is-active");
+    await page.waitForTimeout(450);
+    const toolCount = await page.locator("#toolCloud li").count();
+    if (toolCount < 4) throw new Error(`Expected tool cloud chips, got ${toolCount}`);
 
-    await page.mouse.move(780, 870);
+    // 3. Proof (#proof) & Evidence Table
+    await page.goto(`${baseUrl}/#proof`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#proof.is-active");
     await page.waitForTimeout(350);
-    await capture(page, "05-core-focus");
+    const evidenceCount = await page.locator("#evidenceTable .evidence__row").count();
+    if (evidenceCount !== 6) throw new Error(`Expected 6 evidence rows, got ${evidenceCount}`);
 
-    await page.locator(".featured-hero .project-trigger").click();
-    await page.waitForTimeout(950);
-    await capture(page, "06-overlay-open", ".focus-overlay");
-
-    const caseHeadings = await page.locator("#focusBodyScroll .focus-export-h").allTextContents();
-    const expectedHeadings = [
-      "01 / 业务痛点溯源",
-      "02 / 需求拆解与产品方案",
-      "03 / 风险应对与落地交付",
-      "04 / 业务价值与验收闭环",
-    ];
-    if (caseHeadings.length !== expectedHeadings.length || caseHeadings.some((item, index) => item !== expectedHeadings[index])) {
-      throw new Error(`case-study section regression: ${JSON.stringify(caseHeadings)}`);
-    }
-    if (await page.locator("#experienceTimeline .experience-entry").count() !== 2) {
-      throw new Error("experience timeline regression");
-    }
-    if (await page.locator(".projects-masthead .hero-case").count() !== 1) {
-      throw new Error("flagship hero case regression");
-    }
-    if (await page.locator(".projects-masthead .hero-proof > div").count() !== 3) {
-      throw new Error("delivery method proof regression");
-    }
-    if (await page.locator("#focusBodyScroll .focus-management-meta").count() !== 1) {
-      throw new Error("project management metadata regression");
-    }
-    if (await page.locator("#focusBodyScroll .focus-user-story").count() !== 1) {
-      throw new Error("flagship user-story regression");
-    }
-    if (await page.locator("#focusBodyScroll .focus-evidence li").count() !== 4) {
-      throw new Error("flagship evidence flow regression");
-    }
-    const chapterNav = page.locator("#focusBodyScroll .focus-export-nav");
-    if (await chapterNav.locator("button").count() !== 4) {
-      throw new Error("case chapter navigation regression");
-    }
-    await chapterNav.locator("button").nth(3).press("Enter");
-    if (await page.locator("#focusBodyScroll .focus-case-hero, #focusBodyScroll .focus-result-grid, #focusBodyScroll .focus-pd-dl").count()) {
-      throw new Error("retired case-study module rendered");
-    }
-
-    const detailMetrics = await page.locator("#focusImage").evaluate((image) => {
-      const rect = image.getBoundingClientRect();
-      const titleRect = document.getElementById("focusTitle")?.getBoundingClientRect();
-      return {
-        naturalRatio: image.naturalWidth / image.naturalHeight,
-        renderedRatio: rect.width / rect.height,
-        width: Math.round(rect.width),
-        imageBottom: Math.round(rect.bottom),
-        titleTop: Math.round(titleRect?.top || 0),
-      };
-    });
-
-    const ratioDelta = Math.abs(detailMetrics.naturalRatio - detailMetrics.renderedRatio);
-    if (detailMetrics.width < 900 || ratioDelta > 0.02) {
-      throw new Error(`detail hero image regression: ${JSON.stringify(detailMetrics)}`);
-    }
-    if (detailMetrics.titleTop <= detailMetrics.imageBottom) {
-      throw new Error(`detail content does not follow hero image: ${JSON.stringify(detailMetrics)}`);
-    }
-
-    await page.keyboard.press("Escape");
+    // 4. Work (#work) — List view
+    await page.goto(`${baseUrl}/#work`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#work.is-active");
     await page.waitForTimeout(500);
-    await capture(page, "07-overlay-closed");
-
-    const projectTriggers = page.locator(".project-trigger");
-    if (await projectTriggers.count() !== projectCount) {
-      throw new Error("project detail trigger regression");
+    const coreCount = await page.locator("#coreCases .case-panel").count();
+    const moreCount = await page.locator("#moreCases .more-row").count();
+    if (coreCount !== 3 || moreCount !== 3) {
+      throw new Error(`Expected 3 core + 3 more cases, got ${coreCount} + ${moreCount}`);
     }
-    for (let index = 0; index < projectCount; index += 1) {
-      const trigger = projectTriggers.nth(index);
-      const projectId = await trigger.evaluate((node) => node.closest(".project-card")?.dataset.projectId);
-      await trigger.scrollIntoViewIfNeeded();
-      await trigger.click();
-      await page.waitForTimeout(280);
-      if (await page.locator("#focusBodyScroll .focus-user-story").count() !== 1) {
-        throw new Error(`project user-story detail regression: ${index}`);
-      }
-      const expectedChapterCount = ["calendar", "report"].includes(projectId) ? 4 : 5;
-      if (await page.locator("#focusBodyScroll .focus-export-h").count() !== expectedChapterCount) {
-        throw new Error(`project chapter count regression: ${projectId}`);
-      }
-      if (await page.locator("#focusBodyScroll .focus-export-nav button").count() !== expectedChapterCount) {
-        throw new Error(`project chapter navigation regression: ${projectId}`);
-      }
-      if (projectId === "report") {
-        const reportText = await page.locator("#focusBodyScroll .focus-export-flow").innerText();
-        if (!reportText.includes("4h") || !reportText.includes("6min") || reportText.includes("10 分钟")) {
-          throw new Error("daily report outcome wording regression");
-        }
-      }
-      await page.keyboard.press("Escape");
-      await page.waitForTimeout(180);
+    await capture(page, "03-stage-work-list");
+
+    // 5. Work (#work) — Horizontal Drag + Hover-Blur Gallery mode
+    await page.click("#workGalleryBtn");
+    await page.waitForTimeout(450);
+    const galleryCount = await page.locator("#galleryTrack .gallery-card").count();
+    if (galleryCount !== 6) throw new Error(`Expected 6 gallery cards, got ${galleryCount}`);
+
+    await page.locator("#galleryTrack .gallery-card").first().hover();
+    await page.waitForTimeout(300);
+    const hasFocus = await page.locator("#galleryTrack").evaluate((node) => node.classList.contains("has-focus"));
+    if (!hasFocus) throw new Error("Gallery hover spotlight (.has-focus) did not activate");
+    await capture(page, "04-stage-work-gallery-hover");
+
+    // Verify next arrow button scrolls the track horizontally
+    const beforeScroll = await page.locator("#galleryTrack").evaluate((node) => node.scrollLeft);
+    await page.click("#galleryNext");
+    await page.waitForTimeout(550);
+    const afterScroll = await page.locator("#galleryTrack").evaluate((node) => node.scrollLeft);
+    if (afterScroll <= beforeScroll) {
+      throw new Error(`Gallery horizontal scroll did not advance: ${beforeScroll} -> ${afterScroll}`);
     }
 
+    // Verify keyboard ArrowRight inside focused gallery does not switch Stage view away from #work
+    await page.locator("#galleryTrack").focus();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(350);
+    const activeViewAfterArrow = await page.evaluate(() => document.body.dataset.view);
+    if (activeViewAfterArrow !== "work") {
+      throw new Error(`ArrowRight inside gallery switched view to ${activeViewAfterArrow}`);
+    }
+
+    // Verify 0 desktop horizontal overflow
+    const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (desktopOverflow > 2) throw new Error(`Desktop horizontal overflow: ${desktopOverflow}px`);
+
+    // 6. Contact (#contact)
+    await page.goto(`${baseUrl}/#contact`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#contact.is-active");
+    await page.waitForTimeout(350);
+    const demoCount = await page.locator("#demoList li").count();
+    if (demoCount !== 6) throw new Error(`Expected 6 contact demo rows, got ${demoCount}`);
+
+    // 7. Case detail page
+    await page.goto(`${baseUrl}/cases/work-calendar/`, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(400);
+    const caseFav = await page.locator('link[rel="icon"]').getAttribute("href");
+    if (!caseFav || !caseFav.includes("favicon.svg")) {
+      throw new Error(`Missing case favicon: ${caseFav}`);
+    }
+
+    // 8. Mobile viewport (390x844)
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.locator(".featured-hero .project-trigger").scrollIntoViewIfNeeded();
-    await page.locator(".featured-hero .project-trigger").click();
-    await page.waitForTimeout(650);
-    await capture(page, "08-overlay-mobile");
-    await page.keyboard.press("Escape");
+    await page.goto(`${baseUrl}/#work`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#work.is-active");
+    await page.waitForTimeout(400);
+    await page.click("#workGalleryBtn");
+    await page.waitForTimeout(400);
+    const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (mobileOverflow > 2) throw new Error(`Mobile horizontal overflow: ${mobileOverflow}px`);
+    await capture(page, "05-mobile-work-gallery");
 
-    console.log(`hero_stage=${heroStage}`);
-    console.log(`project_count=${projectCount}`);
-    console.log(`detail_image_width=${detailMetrics.width}`);
-    console.log(`detail_ratio_delta=${ratioDelta.toFixed(4)}`);
-    console.log(
-      `console_messages=${consoleMessages.length ? consoleMessages.join(" || ") : "none"}`
+    // Verify no broken images on mobile work view
+    const brokenImages = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("img"))
+        .filter((img) => img.complete && img.naturalWidth === 0)
+        .map((img) => img.getAttribute("src"))
     );
+    if (brokenImages.length) throw new Error(`Broken images: ${brokenImages.join(", ")}`);
 
-    await browser.close();
+    if (consoleErrors.length || pageErrors.length || failedResponses.length) {
+      throw new Error(JSON.stringify({ consoleErrors, pageErrors, failedResponses }));
+    }
+
+    console.log(
+      JSON.stringify({
+        status: "PASS",
+        toolCount,
+        evidenceCount,
+        coreCount,
+        moreCount,
+        galleryCount,
+        demoCount,
+        scrollAdvance: `${Math.round(beforeScroll)}->${Math.round(afterScroll)}`,
+        desktopOverflow,
+        mobileOverflow,
+        caseFav,
+      })
+    );
   } finally {
+    await browser.close();
     await new Promise((resolve, reject) => {
-      server.close((error) => {
-        if (error) reject(error);
-        else resolve();
-      });
+      server.close((error) => (error ? reject(error) : resolve()));
     });
   }
 }

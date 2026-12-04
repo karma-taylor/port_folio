@@ -20,7 +20,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="preload" href="assets/fonts/manrope-var.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=20261201-perf1" />
+    <link rel="stylesheet" href="styles.css?v=20261204-gallery" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -199,14 +199,37 @@
                 <p class="eyebrow"><b>04</b> &amp; 核心案例</p>
                 <h2 id="work-title">三个最能说明<br />我怎么工作的项目。</h2>
               </div>
-              <p>每个案例都按同一结构展开：背景、方案、结果、证据、边界、复盘。规模更小的实验放在下面的列表里。</p>
+              <div class="work__head-side">
+                <p>每个案例都按同一结构展开：背景、方案、结果、证据、边界、复盘。规模更小的实验放在下面的列表里；也可切到横向画廊一次浏览全部 6 个案例。</p>
+                <div class="work-mode" role="group" aria-label="切换案例浏览方式">
+                  <button id="workListBtn" class="work-mode__btn" type="button" aria-pressed="true">展板列表</button>
+                  <button id="workGalleryBtn" class="work-mode__btn" type="button" aria-pressed="false">横向画廊 06</button>
+                </div>
+              </div>
             </div>
-            <div id="coreCases" class="core-cases"></div>
-            <div class="more-head reveal">
-              <h3>更多实验</h3>
-              <p>规模更小，但同样上线可用的工具。</p>
+            <div id="workListView">
+              <div id="coreCases" class="core-cases"></div>
+              <div class="more-head reveal">
+                <h3>更多实验</h3>
+                <p>规模更小，但同样上线可用的工具。</p>
+              </div>
+              <ol id="moreCases" class="more-cases"></ol>
             </div>
-            <ol id="moreCases" class="more-cases"></ol>
+            <div id="workGalleryView" class="work-gallery" hidden>
+              <div class="work-gallery__bar">
+                <span class="eyebrow">DRAG / WHEEL / ← → · 拖动或滚轮横向浏览 · 悬停聚焦当前案例</span>
+                <div class="work-gallery__controls">
+                  <span id="galleryCounter" class="work-gallery__counter">01 / 06</span>
+                  <button id="galleryPrev" class="work-gallery__btn" type="button" aria-label="上一个案例">←</button>
+                  <button id="galleryNext" class="work-gallery__btn" type="button" aria-label="下一个案例">→</button>
+                </div>
+              </div>
+              <div id="galleryTrack" class="work-gallery__track" tabindex="0" aria-label="可横向拖动的全部六个案例画廊"></div>
+              <div class="work-gallery__progress" aria-hidden="true">
+                <div id="galleryProgressBar" class="work-gallery__progress-bar"></div>
+              </div>
+            </div>
+            <div id="galleryCursor" class="gallery-cursor" aria-hidden="true">VIEW<br />CASE ↗</div>
             <noscript>
               <ul class="noscript-cases">
                 <li><a href="./cases/daily-report-engine/">日报自动化生成引擎</a></li>
@@ -342,6 +365,6 @@
       </main>
     </div>
     <script type="module" src="analytics.js?v=20261201-perf1"></script>
-    <script type="module" src="script.js?v=20261201-perf1"></script>
+    <script type="module" src="script.js?v=20261204-gallery"></script>
   </body>
 </html>
