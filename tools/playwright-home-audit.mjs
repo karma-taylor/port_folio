@@ -114,11 +114,21 @@ async function main() {
       }
     });
 
-    // 1. Opening Stage (#home) — WebGL abstract fluid light + focal centerpiece
+    // 1. Opening Stage (#home) — WebGL abstract fluid light + strictly 2-line title
     await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("#home.is-active");
     await page.waitForTimeout(700);
     const ambientReady = await page.locator("#heroAmbient").evaluate((el) => el.classList.contains("is-ready") && el.width > 0);
+    const heroLineCheck = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll(".hero__line-row")];
+      return rows.map((el) => {
+        const lh = parseFloat(getComputedStyle(el).lineHeight);
+        return Math.round(el.getBoundingClientRect().height / lh);
+      });
+    });
+    if (heroLineCheck.length !== 2 || heroLineCheck.some((n) => n > 1)) {
+      throw new Error(`Desktop hero title wrapped beyond 2 lines: ${JSON.stringify(heroLineCheck)}`);
+    }
     await capture(page, "01-stage-home-webgl");
     if (await page.locator("#ambientToggle").isVisible()) {
       await page.click("#ambientToggle");
@@ -150,20 +160,17 @@ async function main() {
     if (replayCount !== 3) throw new Error(`Expected 3 replay evidence cards, got ${replayCount}`);
     await page.click('[data-proof-filter="all"]');
 
-    // 4. Experience (#experience) — Interactive Timeline + Field/System Bridge
+    // 4. Experience (#experience) — Editorial Chronicle + Problem-to-Tool Accordion
     await page.goto(`${baseUrl}/#experience`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("#experience.is-active");
     await page.waitForTimeout(450);
-    const tlNodes = await page.locator("#timelineRail .timeline-node").count();
-    if (tlNodes !== 4) throw new Error(`Expected 4 timeline nodes, got ${tlNodes}`);
-    await page.click('[data-tl-idx="3"]');
+    const chronicleEntries = await page.locator(".xp-chronicle .xp-entry").count();
+    const mapItems = await page.locator("#xpMapList .xp-map__item").count();
+    if (chronicleEntries !== 4 || mapItems !== 4) {
+      throw new Error(`Expected 4 chronicle entries & 4 map items, got ${chronicleEntries} & ${mapItems}`);
+    }
+    await page.locator("#xpMapList .xp-map__btn").nth(1).click();
     await page.waitForTimeout(250);
-    const pocHeading = await page.locator("#timelineStage h3").innerText();
-    if (!pocHeading.includes("PDF")) throw new Error(`Timeline node 3 did not render PoC stage: ${pocHeading}`);
-    await page.click("#bridgeModeSystem");
-    await page.waitForTimeout(250);
-    const flippedCards = await page.locator("#bridgeGrid .bridge-card.is-system").count();
-    if (flippedCards !== 4) throw new Error(`Expected 4 flipped bridge cards, got ${flippedCards}`);
     await capture(page, "03-stage-experience-interactive");
 
     // 5. Work (#work) — List + Horizontal Gallery
@@ -206,6 +213,13 @@ async function main() {
     }
     await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(450);
+    const mobileHeroLines = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll(".hero__line-row")];
+      return rows.map((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+    });
+    if (mobileHeroLines.length !== 2 || mobileHeroLines.some((n) => n > 1)) {
+      throw new Error(`Mobile hero title wrapped beyond 2 lines: ${JSON.stringify(mobileHeroLines)}`);
+    }
     await capture(page, "05-mobile-home-webgl");
 
     if (consoleErrors.length || pageErrors.length || failedResponses.length) {
@@ -216,11 +230,13 @@ async function main() {
       JSON.stringify({
         status: "PASS",
         ambientReady,
+        heroLineCheck,
+        mobileHeroLines,
         bentoCount,
         evidenceCount,
         replayCount,
-        tlNodes,
-        flippedCards,
+        chronicleEntries,
+        mapItems,
         stepNodes,
         triggeredGuards,
         galleryCount,

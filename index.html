@@ -20,7 +20,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="preload" href="assets/fonts/manrope-var.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=20261204-interactive" />
+    <link rel="stylesheet" href="styles.css?v=20261204-polish" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -58,16 +58,18 @@
           <canvas id="heroAmbient" class="hero-ambient" aria-hidden="true"></canvas>
           <div class="hero__stage">
             <p class="hero__eyebrow">郭伟南 <i></i> 解决方案工程师 · AGENT 开发</p>
-            <h1 class="hero__title">把复杂业务规则，<br />做成可验证的 <em class="serif">Agent</em> 与工具。</h1>
-            <p class="hero__sub">海外 B 端项目一线出身，聚焦企业流程提效与 AI 工具落地——规则前置、权限可审、结果能回放。</p>
+            <h1 class="hero__title">
+              <span class="hero__line-row">做过海外一线项目，</span>
+              <span class="hero__line-row">也写能落地的 <em class="serif">Agent</em> 工具。</span>
+            </h1>
+            <p class="hero__sub">重庆大学硕士，现居深圳。先定清业务规矩，再写能直接用的代码。</p>
             <div class="hero__actions">
-              <a class="pill pill--solid" href="#work" data-track="case_open" data-track-label="hero-work">浏览核心案例 <span aria-hidden="true">→</span></a>
-              <a class="pill" href="#proof" data-track="case_open" data-track-label="hero-proof">可复核证据</a>
-              <a class="pill" href="#about" data-track="case_open" data-track-label="hero-about">30 秒速览</a>
+              <a class="pill pill--solid" href="#work" data-track="case_open" data-track-label="hero-work">看作品案例 <span aria-hidden="true">→</span></a>
+              <a class="pill" href="#proof" data-track="case_open" data-track-label="hero-proof">看验证结果</a>
+              <a class="pill" href="#about" data-track="case_open" data-track-label="hero-about">30 秒了解我</a>
             </div>
           </div>
           <div class="hero__foot">
-            <p class="hero__bio"><span>重庆大学硕士 · 现任海外 B 端项目综合解决方案实施经理</span><span>已交付日报自动化、排班 Codex Skill、企业制度 RAG 等 6 个可验证案例</span></p>
             <div class="hero__foot-row">
               <p class="hero__meta">©2026 深圳, CN <time data-clock>--:--</time></p>
               <button id="ambientToggle" class="ambient-toggle" type="button" aria-pressed="false">光影 · 运行中</button>
@@ -115,129 +117,185 @@
           <div class="view__next"><span class="eyebrow">下一节</span><a class="tlink" href="#proof">02 证据 <span aria-hidden="true">→</span></a></div>
         </section>
 
-        <!-- 02 证据 -->
+        <!-- 02 证据（全宽数据看板骨架） -->
         <section class="view view--light" id="proof" data-view aria-labelledby="proof-title">
           <div class="view__bar"><a href="#top" class="tlink tlink--back">← 开屏</a><span class="view__bar-right"><span class="eyebrow">02 / 06</span><a class="tlink tlink--back" href="./resume.pdf" download="郭伟南-简历.pdf" data-track="resume_download" data-track-label="bar">下载简历 <span aria-hidden="true">↓</span></a></span></div>
-          <div class="row-section">
-            <div class="row-head reveal">
-              <p class="eyebrow"><b>02</b> &amp; 证据</p>
-              <h2 id="proof-title">可以复核的数字，<br />不是形容词。</h2>
-              <p class="serif">Numbers you can replay, not adjectives.</p>
-              <p>每个案例都写清楚结果是怎么验证的：历史模板回放、脱敏试排、多源交叉比对、角色对比与回归门禁。没有数字的地方写定性结论或「待观测」，不留空。</p>
-            </div>
-            <div class="reveal">
-              <div class="proof-bento">
-                <article class="bento-card">
-                  <div class="bento-card__top">
-                    <span class="eyebrow">效率实测 · 模板回放</span>
-                    <span class="bento-tag bento-tag--cobalt">-97.5% 耗时</span>
-                  </div>
-                  <strong class="bento-num">4h <i aria-hidden="true">to</i> 6min</strong>
-                  <div class="bento-viz" aria-hidden="true">
-                    <div class="bar-compare">
-                      <span>人工 240m</span>
-                      <div class="bar-track"><i style="width: 100%; background: rgba(11,14,20,.18)"></i></div>
-                    </div>
-                    <div class="bar-compare">
-                      <span>引擎 6m</span>
-                      <div class="bar-track"><i style="width: 4.5%; background: #2563eb"></i></div>
-                    </div>
-                  </div>
-                  <p>单次日报生成耗时，使用历史模板回放验证，不破坏原 Excel 合并单元格与样式。</p>
-                </article>
-
-                <article class="bento-card">
-                  <div class="bento-card__top">
-                    <span class="eyebrow">离线评测 · 40 题私有集</span>
-                    <span class="bento-tag bento-tag--amber">ACL 越权 0</span>
-                  </div>
-                  <strong class="bento-num">97.5<small>% Hit@5</small></strong>
-                  <div class="bento-viz" aria-hidden="true">
-                    <svg class="mini-bars" viewBox="0 0 228 60" fill="none">
-                      <line x1="0" y1="18" x2="228" y2="18" stroke="#d64a2f" stroke-dasharray="4 3" stroke-width="1.2" />
-                      <text x="4" y="13" fill="#d64a2f" font-size="8.5" font-weight="600" font-family="DM Mono, monospace">95% 门禁红线</text>
-                      <rect x="4" y="27" width="84" height="27" rx="6" fill="rgba(11,14,20,.14)" />
-                      <text x="12" y="44" fill="#475569" font-size="9" font-family="DM Mono, monospace">67.5% Dense</text>
-                      <rect x="96" y="13" width="128" height="41" rx="7" fill="#0f766e" />
-                      <text x="106" y="37" fill="#ffffff" font-size="9.5" font-weight="600" font-family="DM Mono, monospace">97.5% BM25+BGE</text>
-                    </svg>
-                  </div>
-                  <p>低于 95% 自动阻断发布；权限在检索之前过滤，越权候选与越权结果均为 0。</p>
-                </article>
-
-                <article class="bento-card">
-                  <div class="bento-card__top">
-                    <span class="eyebrow">公网部署 · 点开即用</span>
-                    <span class="bento-tag bento-tag--emerald">LIVE × 4</span>
-                  </div>
-                  <strong class="bento-num"><b data-count="4">4</b><small>个上线产品</small></strong>
-                  <ul class="live-chips" aria-label="四个已上线产品">
-                    <li><i></i>排班 Skill</li>
-                    <li><i></i>资讯日报</li>
-                    <li><i></i>轻松配钞</li>
-                    <li><i></i>汇率 Agent</li>
-                  </ul>
-                  <p>均附公开代码仓库与实测演示路径，可直接打开检验规则与异常兜底。</p>
-                </article>
-
-                <article class="bento-card">
-                  <div class="bento-card__top">
-                    <span class="eyebrow">工程取舍 · 成本边界</span>
-                    <span class="bento-tag bento-tag--rose">ROI 止损</span>
-                  </div>
-                  <strong class="bento-num"><b data-count="1">1</b><small>次主动叫停</small></strong>
-                  <div class="bento-viz" aria-hidden="true">
-                    <div class="roi-pill-row">
-                      <span>OCR 精度未达财务级</span>
-                      <span>模板高频变化</span>
-                      <span class="is-stop">✕ 停止投入</span>
-                    </div>
-                  </div>
-                  <p>PDF 账单自动化 PoC 算清维护成本后叫停并留存复盘，直接收束后续日报范围。</p>
-                </article>
+          <div class="proof-layout shell">
+            <header class="wide-head reveal">
+              <div>
+                <p class="eyebrow"><b>02</b> &amp; 证据</p>
+                <h2 id="proof-title">写出来的数字，都能重跑。</h2>
               </div>
+              <p>不写虚的提效比例，每个结果后面都注明怎么测的；没有实测数字的地方就老实写结论。</p>
+            </header>
 
-              <div class="evidence-head-bar">
-                <h3 class="sub-heading">逐案例验收矩阵 <small>点击任意卡片展开完整验收项</small></h3>
-                <div class="filter-bar" role="group" aria-label="按验证方式筛选证据">
-                  <button class="filter-chip" type="button" data-proof-filter="all" aria-pressed="true">全部 06</button>
-                  <button class="filter-chip" type="button" data-proof-filter="gate" aria-pressed="false">评测与门禁</button>
-                  <button class="filter-chip" type="button" data-proof-filter="replay" aria-pressed="false">回放与试排</button>
-                  <button class="filter-chip" type="button" data-proof-filter="cross" aria-pressed="false">链路与多源比对</button>
+            <div class="proof-bento proof-bento--wide reveal">
+              <article class="bento-card">
+                <div class="bento-card__top">
+                  <span class="eyebrow">日报生成 · 模板回放</span>
+                  <span class="bento-tag bento-tag--cobalt">-97.5%</span>
                 </div>
-              </div>
-              <div class="evidence-matrix" id="evidenceTable" aria-live="polite"></div>
+                <strong class="bento-num">4h <i aria-hidden="true">to</i> 6min</strong>
+                <div class="bento-viz" aria-hidden="true">
+                  <div class="bar-compare">
+                    <span>手工 240m</span>
+                    <div class="bar-track"><i style="width: 100%; background: rgba(11,14,20,.18)"></i></div>
+                  </div>
+                  <div class="bar-compare">
+                    <span>脚本 6m</span>
+                    <div class="bar-track"><i style="width: 4.5%; background: #2563eb"></i></div>
+                  </div>
+                </div>
+                <p>拿历史模板实际跑出来的时间，原表合并单元格和边框样式都保留着。</p>
+              </article>
+
+              <article class="bento-card">
+                <div class="bento-card__top">
+                  <span class="eyebrow">RAG 评测 · 40 题私有集</span>
+                  <span class="bento-tag bento-tag--amber">越权 0 条</span>
+                </div>
+                <strong class="bento-num">97.5<small>% Hit@5</small></strong>
+                <div class="bento-viz" aria-hidden="true">
+                  <svg class="mini-bars" viewBox="0 0 228 60" fill="none">
+                    <line x1="0" y1="18" x2="228" y2="18" stroke="#d64a2f" stroke-dasharray="4 3" stroke-width="1.2" />
+                    <text x="4" y="13" fill="#d64a2f" font-size="8.5" font-weight="600" font-family="DM Mono, monospace">95% 发布红线</text>
+                    <rect x="4" y="27" width="84" height="27" rx="6" fill="rgba(11,14,20,.14)" />
+                    <text x="12" y="44" fill="#475569" font-size="9" font-family="DM Mono, monospace">67.5% Dense</text>
+                    <rect x="96" y="13" width="128" height="41" rx="7" fill="#0f766e" />
+                    <text x="106" y="37" fill="#ffffff" font-size="9.5" font-weight="600" font-family="DM Mono, monospace">97.5% BM25+BGE</text>
+                  </svg>
+                </div>
+                <p>检索前先按角色滤权限，低于 95% 就不让发；未授权制度不会进候选。</p>
+              </article>
+
+              <article class="bento-card">
+                <div class="bento-card__top">
+                  <span class="eyebrow">公网地址 · 点开能用</span>
+                  <span class="bento-tag bento-tag--emerald">4 个在线</span>
+                </div>
+                <strong class="bento-num"><b data-count="4">4</b><small>个工具</small></strong>
+                <ul class="live-chips" aria-label="四个已上线产品">
+                  <li><i></i>排班 Skill</li>
+                  <li><i></i>资讯日报</li>
+                  <li><i></i>轻松配钞</li>
+                  <li><i></i>汇率 Agent</li>
+                </ul>
+                <p>都挂在公网上，也附了源码仓库，想看细节直接点进去试就行。</p>
+              </article>
+
+              <article class="bento-card">
+                <div class="bento-card__top">
+                  <span class="eyebrow">做一半叫停的项目</span>
+                  <span class="bento-tag bento-tag--rose">1 次止损</span>
+                </div>
+                <strong class="bento-num"><b data-count="1">1</b><small>次叫停</small></strong>
+                <div class="bento-viz" aria-hidden="true">
+                  <div class="roi-pill-row">
+                    <span>OCR 准度不够</span>
+                    <span>模板常变</span>
+                    <span class="is-stop">不划算，停了</span>
+                  </div>
+                </div>
+                <p>PDF 账单解析试跑后发现维护成本比省下的人工还高，果断停掉并记了复盘。</p>
+              </article>
             </div>
+
+            <div class="evidence-head-bar reveal">
+              <h3 class="sub-heading">6 个项目的具体验证记录 <small>点任意一行展开看明细</small></h3>
+              <div class="filter-bar" role="group" aria-label="按验证方式筛选证据">
+                <button class="filter-chip" type="button" data-proof-filter="all" aria-pressed="true">全部 06</button>
+                <button class="filter-chip" type="button" data-proof-filter="gate" aria-pressed="false">评测与门禁</button>
+                <button class="filter-chip" type="button" data-proof-filter="replay" aria-pressed="false">回放与试排</button>
+                <button class="filter-chip" type="button" data-proof-filter="cross" aria-pressed="false">链路比对</button>
+              </div>
+            </div>
+            <div class="evidence-matrix reveal" id="evidenceTable" aria-live="polite"></div>
           </div>
           <div class="view__next"><span class="eyebrow">下一节</span><a class="tlink" href="#experience">03 经历 <span aria-hidden="true">→</span></a></div>
         </section>
 
-        <!-- 03 经历 -->
+        <!-- 03 经历（杂志编年叙事骨架，与证据/方法完全不同） -->
         <section class="view view--light" id="experience" data-view aria-labelledby="experience-title">
           <div class="view__bar"><a href="#top" class="tlink tlink--back">← 开屏</a><span class="view__bar-right"><span class="eyebrow">03 / 06</span><a class="tlink tlink--back" href="./resume.pdf" download="郭伟南-简历.pdf" data-track="resume_download" data-track-label="bar">下载简历 <span aria-hidden="true">↓</span></a></span></div>
-          <div class="row-section">
-            <div class="row-head reveal">
+          <div class="xp-editorial shell">
+            <header class="xp-editorial__head reveal">
               <p class="eyebrow"><b>03</b> &amp; 经历</p>
-              <h2 id="experience-title">经验来自一线，<br />不是来自 Demo。</h2>
-              <p>先在一线处理节点、协同和验收，再把同一套方法用到系统上。下面是时间线，以及一线经验具体迁移成了系统里的什么。</p>
-            </div>
-            <div class="reveal">
-              <div class="timeline-workbench" aria-label="交互式经历时间轴">
-                <div class="timeline-rail-wrap">
-                  <div class="timeline-track" aria-hidden="true"><div id="timelineFill" class="timeline-track__fill"></div></div>
-                  <div id="timelineRail" class="timeline-rail" role="tablist" aria-label="选择经历阶段"></div>
-                </div>
-                <div id="timelineStage" class="timeline-stage" role="tabpanel" aria-live="polite"></div>
-              </div>
+              <h2 id="experience-title">先在一线干过活，<br />才知道什么值得写成工具。</h2>
+              <p>我不是先学了框架再找题目练手，而是先在海外项目现场天天跟排期、对账和报表打交道，实在受不了手工返工才动手写的。</p>
+            </header>
 
-              <div class="bridge-head">
-                <h3 class="sub-heading">一线经验 → 系统设计 <small>拨动开关或点击卡片透视「卡点 vs 解法」</small></h3>
-                <div class="bridge-toggle" role="group" aria-label="全局切换现场与系统视角">
-                  <button id="bridgeModeField" class="filter-chip" type="button" aria-pressed="true">一线卡点</button>
-                  <button id="bridgeModeSystem" class="filter-chip" type="button" aria-pressed="false">系统解法</button>
+            <ol class="xp-chronicle reveal">
+              <li class="xp-entry">
+                <div class="xp-entry__year">
+                  <span>2025.07 — 今</span>
+                  <small class="stage-badge stage-badge--live">● 在职</small>
                 </div>
-              </div>
-              <div id="bridgeGrid" class="bridge-grid"></div>
+                <div class="xp-entry__body">
+                  <h3>综合解决方案实施经理 · 海外 B 端项目</h3>
+                  <p class="xp-entry__org">Halfaya 11kV 项目</p>
+                  <p>负责现场节点跟进、跨方沟通和合规验收，同时也整理跨国结算里的计价、审批和审计单据。排班、日报和制度问答这几个工具，都是从日常卡壳的环节里长出来的。</p>
+                  <details class="xp-more" open>
+                    <summary>具体做了哪些事</summary>
+                    <ul class="bullets">
+                      <li>协调多方进场和人员排期，避免同一班组在时间窗上撞车。</li>
+                      <li>对齐客户和供应商的验收标准，把口头约定整理成能逐项打勾的清单。</li>
+                      <li>理顺跨国结算里的计价口径、审批顺序和审计要留的凭证。</li>
+                      <li>业余时间把高频重复的表格、排班和查制度做成顺手的小工具。</li>
+                    </ul>
+                  </details>
+                </div>
+                <aside class="xp-entry__note">
+                  <span class="eyebrow">带出来的习惯</span>
+                  <p>先说清楚范围和验收标准，再动手干活。写软件也一样，边界定清了返工就少一大半。</p>
+                </aside>
+              </li>
+
+              <li class="xp-entry">
+                <div class="xp-entry__year">
+                  <span>PoC 复盘</span>
+                  <small class="stage-badge stage-badge--stop">✕ 主动停掉</small>
+                </div>
+                <div class="xp-entry__body">
+                  <h3>跨国结算 PDF 账单自动解析（试跑后叫停）</h3>
+                  <p class="xp-entry__org">概念验证 · 未进正式流程</p>
+                  <p>试着用脚本加模型解析供应商的 PDF 账单并做核对，跑通了样张，但算完账决定不上线。</p>
+                  <details class="xp-more">
+                    <summary>为什么做了一半停掉</summary>
+                    <ul class="bullets">
+                      <li>财务对账容错极低，OCR 识别偶尔出错，人工复核省不下多少时间。</li>
+                      <li>不同供应商的账单格式经常变，每次微调都要跟着改解析逻辑。</li>
+                      <li>算下来长期维护比手工录入还费劲，干脆停掉，把教训留给下一个项目。</li>
+                    </ul>
+                  </details>
+                </div>
+                <aside class="xp-entry__note">
+                  <span class="eyebrow">留下的教训</span>
+                  <p>后面做日报工具时，就明确只接结构化 Excel 模板、不碰 OCR，省了很多坑。</p>
+                </aside>
+              </li>
+
+              <li class="xp-entry xp-entry--compact">
+                <div class="xp-entry__year"><span>2022 — 2025</span></div>
+                <div class="xp-entry__body">
+                  <h3>重庆大学 · 硕士</h3>
+                  <p class="xp-entry__org">985 / 211 / 双一流 · 在校期间系统转向 Python 与 AI 应用开发</p>
+                </div>
+                <aside class="xp-entry__note"><p>习惯用对照实验和量化指标判断方案好不好。</p></aside>
+              </li>
+
+              <li class="xp-entry xp-entry--compact">
+                <div class="xp-entry__year"><span>2018 — 2022</span></div>
+                <div class="xp-entry__body">
+                  <h3>燕山大学 · 本科</h3>
+                  <p class="xp-entry__org">省重点院校 · 工程基础训练</p>
+                </div>
+                <aside class="xp-entry__note"><p>打下按规范和清单交付的做事习惯。</p></aside>
+              </li>
+            </ol>
+
+            <div class="xp-map reveal">
+              <h3 class="sub-heading">现场遇到的问题 → 我写的对应工具 <small>点一行展开看怎么做的</small></h3>
+              <div id="xpMapList" class="xp-map__list"></div>
             </div>
           </div>
           <div class="view__next"><span class="eyebrow">下一节</span><a class="tlink" href="#work">04 案例 <span aria-hidden="true">→</span></a></div>
@@ -297,25 +355,28 @@
           <div class="view__next"><span class="eyebrow">下一节</span><a class="tlink" href="#approach">05 方法 <span aria-hidden="true">→</span></a></div>
         </section>
 
-        <!-- 05 方法 -->
-        <section class="view view--light" id="approach" data-view aria-labelledby="approach-title">
+        <!-- 05 方法（独家暗调工程工作台骨架，全站唯一一套横向管道 + 终端试跑） -->
+        <section class="view view--slate" id="approach" data-view aria-labelledby="approach-title">
           <div class="view__bar"><a href="#top" class="tlink tlink--back">← 开屏</a><span class="view__bar-right"><span class="eyebrow">05 / 06</span><a class="tlink tlink--back" href="./resume.pdf" download="郭伟南-简历.pdf" data-track="resume_download" data-track-label="bar">下载简历 <span aria-hidden="true">↓</span></a></span></div>
-          <div class="row-section">
-            <div class="row-head reveal">
-              <p class="eyebrow"><b>05</b> &amp; 我怎么做</p>
-              <h2 id="approach-title">我不只设计一个界面，<br />我设计的是事情如何被可靠地完成。</h2>
-              <p>系统的价值常常藏在“保存之前”的那个判断里：有没有看见冲突、解释原因，并给出可执行的下一步。下面是我做每个项目的五步，以及每一步留下的交付物。</p>
-            </div>
-            <div class="reveal">
-              <div class="pipeline-workbench" aria-label="五步工程方法交互管道">
-                <div class="pipeline-rail-wrap">
-                  <div class="pipeline-track" aria-hidden="true"><div id="pipelineFill" class="pipeline-track__fill"></div></div>
-                  <div id="pipelineRail" class="pipeline-rail" role="tablist" aria-label="选择方法步骤"></div>
-                </div>
-                <div id="pipelineStage" class="pipeline-stage" role="tabpanel" aria-live="polite"></div>
+          <div class="approach-layout shell">
+            <header class="wide-head reveal">
+              <div>
+                <p class="eyebrow"><b>05</b> &amp; 我怎么做</p>
+                <h2 id="approach-title">把一个需求做成能用的工具，我通常分这五步。</h2>
               </div>
+              <p>核心不是把界面画得多炫，而是在点击保存或发送之前，系统能不能先挡住错的、说清楚原因。</p>
+            </header>
 
-              <h3 class="sub-heading">四条不让步的工程红线 <small>点击按钮触发一次微型压力测试</small></h3>
+            <div class="pipeline-workbench pipeline-workbench--dark reveal" aria-label="五步做法交互流程">
+              <div class="pipeline-rail-wrap">
+                <div class="pipeline-track" aria-hidden="true"><div id="pipelineFill" class="pipeline-track__fill"></div></div>
+                <div id="pipelineRail" class="pipeline-rail" role="tablist" aria-label="选择做法步骤"></div>
+              </div>
+              <div id="pipelineStage" class="pipeline-stage" role="tabpanel" aria-live="polite"></div>
+            </div>
+
+            <div class="reveal">
+              <h3 class="sub-heading">写工具时守住的 4 条底线 <small>点一下按钮，看代码是怎么拦住问题的</small></h3>
               <div id="guardrailGrid" class="guardrail-grid"></div>
             </div>
           </div>
@@ -360,6 +421,6 @@
       </main>
     </div>
     <script type="module" src="analytics.js?v=20261201-perf1"></script>
-    <script type="module" src="script.js?v=20261204-interactive"></script>
+    <script type="module" src="script.js?v=20261204-polish"></script>
   </body>
 </html>

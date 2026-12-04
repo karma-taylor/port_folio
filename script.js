@@ -428,223 +428,66 @@ function setupEvidenceMatrix() {
 }
 
 function setupExperienceWorkbench() {
-  const rail = document.getElementById("timelineRail");
-  const fill = document.getElementById("timelineFill");
-  const stage = document.getElementById("timelineStage");
-  if (rail && stage) {
-    const items = [
-      {
-        code: "01",
-        period: "2018 — 2022",
-        short: "燕山大学 · 本科",
-        title: "燕山大学 · 本科",
-        sub: "省重点院校 · 工程基础训练",
-        summary: "建立扎实的工程建模、结构分析与严谨交付习惯，为后续海外重资产现场管理与规则系统化打下底层方法论基础。",
-        bullets: [
-          "形成按规范、口径与验收清单推进复杂任务的习惯。",
-          "打下数据分析、工程制图与跨专业问题拆解基础。",
-        ],
-        badgeClass: "stage-badge--done",
-        badgeText: "✓ 已完成学位",
-        asideTitle: "底层沉淀",
-        asideText: "工程学科最核心的思维：任何交付物都必须满足约束条件，且能被第三方独立复核。",
-      },
-      {
-        code: "02",
-        period: "2022 — 2025",
-        short: "重庆大学 · 硕士",
-        title: "重庆大学 · 硕士",
-        sub: "985 / 211 / 双一流",
-        summary: "深化复杂系统分析与独立研究能力，同时系统转向 Python、AI 应用开发与工程化工具落地实践。",
-        bullets: [
-          "具备从文献/规范中提炼可执行规则与评估指标的方法论。",
-          "同步考取百度智能云生成式 AI 与阿里云大模型高级工程师认证。",
-        ],
-        badgeClass: "stage-badge--done",
-        badgeText: "✓ 985 硕士毕业",
-        asideTitle: "能力跃迁",
-        asideText: "把学术阶段的严谨对照实验思维，直接带进后来的 RAG 评测集与回归门禁设计。",
-      },
-      {
-        code: "03",
-        period: "2025.07 — 至今",
-        short: "海外 B 端项目交付",
-        title: "综合解决方案实施经理 · 海外 B 端项目",
-        sub: "Halfaya 11kV 项目 · 一线节点与跨国结算",
-        summary: "推进复杂节点交付、跨文化协同与合规验收；同时梳理跨国结算中的计价、审批与审计口径，并把高频痛点做成自动化与 AI 工具。",
-        bullets: [
-          "跟进多方进场与人员排期，解决人员、工序与时间窗冲突。",
-          "对接客户与供应商验收标准，把口头约定落成可检查清单。",
-          "梳理跨国结算链路：计价规则、审批层级与审计留痕证据。",
-          "在一线空隙里交付排班 Skill、日报引擎与企业制度 RAG。",
-        ],
-        badgeClass: "stage-badge--live",
-        badgeText: "● 当前在职 · 一线实战",
-        asideTitle: "带走的方法",
-        asideText: "把一线交付的范围、规则和验收方法直接迁移到软件系统：范围先说清，规则写成判断，验收用回放。",
-      },
-      {
-        code: "04",
-        period: "PoC 复盘",
-        short: "PDF 账单自动化叫停",
-        title: "跨国结算 PDF 账单自动化探索",
-        sub: "解析规则与财务验收门槛验证 · 主动止损复盘",
-        summary: "完成了按供应商模板解析 PDF 账单并接规则校验的 PoC 验证，但经严格财务级误差与维护成本测算后，主动叫停不进正式流程。",
-        bullets: [
-          "做了什么：解析多供应商 PDF 字段，接入规则校验与汇总输出。",
-          "卡在哪里：OCR 准确率达不到财务级要求；模板频变导致规则持续返工。",
-          "为什么停：长期维护成本高于节省的人工，ROI 明确不成立。",
-          "留下什么：财务级自动化验收门槛清单，以及「先算维护成本再动手」的工程纪律。",
-        ],
-        badgeClass: "stage-badge--stop",
-        badgeText: "✕ 主动止损 · 保留复盘",
-        asideTitle: "为什么叫停",
-        asideText: "能说清为什么停，和能说清为什么做一样重要。该结论直接收束了日报引擎「只做模板化、不做 OCR」的边界。",
-      },
-    ];
+  const list = document.getElementById("xpMapList");
+  if (!list) return;
+  const rows = [
+    {
+      q: "多人排期容易撞车，同时改表还会把别人刚填的覆盖掉",
+      tag: "排班 Skill",
+      answer: "把冲突校验和版本号（expectedRevision）写进服务端接口。不管从网页还是自然语言改排班，都要先预览撞期、人点确认后再写库。",
+      slug: "work-calendar",
+      cta: "看排班系统案例 →",
+    },
+    {
+      q: "每天日结前手工搬数、对齐多张报表，一干就是三四个小时",
+      tag: "日报引擎",
+      answer: "用 Python 把字段映射、openpyxl 保真渲染和异常标红串成脚本，保留原模板合并单元格和边框，单次压缩到 6 分钟。",
+      slug: "daily-report-engine",
+      cta: "看日报引擎案例 →",
+    },
+    {
+      q: "不同部门能看的制度不一样，普通问答容易把不该看的内容带出来",
+      tag: "企业制度 RAG",
+      answer: "在检索前就按角色先过滤文档（ACL-first），再用 BM25 + BGE 混合检索并附原文编号；找不到依据就直接拒答，不硬编。",
+      slug: "enterprise-policy-rag",
+      cta: "看制度 RAG 案例 →",
+    },
+    {
+      q: "发薪配钞容易算漏余数，跨境换算怕汇率方向输反或断网查不到",
+      tag: "配钞 / 汇率",
+      answer: "配钞把网页和小程序共用一套拆分逻辑，导出前自动检查余数；汇率工具直接标注银行来源，弱网时切本地缓存并明示。",
+      slug: "money-distribute",
+      cta: "看配钞工具案例 →",
+    },
+  ];
 
-    let activeIdx = 2;
-    rail.innerHTML = items.map((item, idx) => `
-      <button class="timeline-node" type="button" role="tab" data-tl-idx="${idx}" aria-selected="${idx === activeIdx}">
-        <span class="timeline-node__dot">${item.code}</span>
-        <span class="timeline-node__period">${item.period}</span>
-        <span class="timeline-node__label">${item.short}</span>
-      </button>`).join("");
+  list.innerHTML = rows.map((row, idx) => {
+    const open = idx === 0;
+    return `<article class="xp-map__item${open ? " is-open" : ""}">
+      <button class="xp-map__btn" type="button" aria-expanded="${open}">
+        <span class="xp-map__num">0${idx + 1}</span>
+        <span class="xp-map__q">${esc(row.q)}</span>
+        <span class="xp-map__tag">${esc(row.tag)}</span>
+        <span class="xp-map__plus" aria-hidden="true">+</span>
+      </button>
+      <div class="xp-map__body"${open ? "" : " hidden"}>
+        <p>${esc(row.answer)}</p>
+        <a class="tlink" href="./cases/${row.slug}/" data-track="case_open" data-track-label="xp-${row.slug}">${esc(row.cta)}</a>
+      </div>
+    </article>`;
+  }).join("");
 
-    const renderStage = (idx) => {
-      activeIdx = idx;
-      const item = items[idx];
-      rail.querySelectorAll(".timeline-node").forEach((btn, i) => {
-        btn.setAttribute("aria-selected", String(i === idx));
-      });
-      if (fill) fill.style.width = `${(idx / (items.length - 1)) * 100}%`;
-      stage.innerHTML = `
-        <div class="timeline-stage__main">
-          <h3>${esc(item.title)}<small>${esc(item.sub)}</small></h3>
-          <p>${esc(item.summary)}</p>
-          <ul class="bullets">${item.bullets.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
-        </div>
-        <aside class="timeline-stage__side">
-          <span class="stage-badge ${item.badgeClass}">${esc(item.badgeText)}</span>
-          <div><b>${esc(item.asideTitle)}</b><p>${esc(item.asideText)}</p></div>
-        </aside>`;
-    };
-
-    rail.addEventListener("click", (event) => {
-      const btn = event.target.closest("[data-tl-idx]");
-      if (!btn) return;
-      renderStage(Number(btn.dataset.tlIdx));
+  list.querySelectorAll(".xp-map__btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = btn.closest(".xp-map__item");
+      const body = item?.querySelector(".xp-map__body");
+      if (!item || !body) return;
+      const next = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(next));
+      item.classList.toggle("is-open", next);
+      body.hidden = !next;
     });
-    rail.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowRight") {
-        event.stopPropagation();
-        renderStage(Math.min(items.length - 1, activeIdx + 1));
-      } else if (event.key === "ArrowLeft") {
-        event.stopPropagation();
-        renderStage(Math.max(0, activeIdx - 1));
-      }
-    });
-    renderStage(activeIdx);
-  }
-
-  const bridgeGrid = document.getElementById("bridgeGrid");
-  const modeFieldBtn = document.getElementById("bridgeModeField");
-  const modeSystemBtn = document.getElementById("bridgeModeSystem");
-  if (bridgeGrid) {
-    const pairs = [
-      {
-        fieldTitle: "多方进场与人员排期撞期",
-        fieldDesc: "不同工种分段参与跨周工单，人工在表里对齐极易重复排班，且多人同时改表容易静默覆盖。",
-        sysTitle: "保存前冲突阻断 + expectedRevision 乐观锁",
-        sysDesc: "网页与 Codex Skill 共用同一 Edge Function 服务端裁决接口：先预览冲突，用户明确确认后再带版本号落库。",
-        slug: "work-calendar",
-        cta: "项目排班协同系统 →",
-      },
-      {
-        fieldTitle: "日结前人工搬数与模板返工",
-        fieldDesc: "每天需把当日表与前日多张模板手工对齐、合并单元格与勾核异常，单次耗时约 4 小时。",
-        sysTitle: "字段规则映射 + openpyxl 保真渲染 + 异常清单",
-        sysDesc: "用 Python 将多表清洗、公式/边框保真渲染与异常标红串成可回放管道，单次压缩至 6 分钟。",
-        slug: "daily-report-engine",
-        cta: "日报自动化生成引擎 →",
-      },
-      {
-        fieldTitle: "不同角色制度权限隔离与幻觉风险",
-        fieldDesc: "访客、工程部、财务部能查看的制度边界完全不同；普通 RAG 检索后过滤仍存在越权泄露风险。",
-        sysTitle: "ACL-First 权限前置 + BM25/BGE 混合检索 + Fail-Closed",
-        sysDesc: "检索前先按角色过滤语料，回答逐条附原文证据编号，无授权证据时 100% 受控拒答。",
-        slug: "enterprise-policy-rag",
-        cta: "企业制度 RAG →",
-      },
-      {
-        fieldTitle: "发薪配钞与跨境报价口径难复核",
-        fieldDesc: "批量发薪拆分容易出余数，跨境换算常遇到方向输错、多行汇率口径不一与弱网不可用。",
-        sysTitle: "共享贪心规则模块 + 多源汇率交叉比对与缓存降级",
-        sysDesc: "Web 与小程序复用同一套拆分逻辑，汇率 Agent 暴露完整来源与降级提示，所有结果可追溯。",
-        slug: "money-distribute",
-        cta: "轻松配钞 / 汇率 Agent →",
-      },
-    ];
-
-    const states = pairs.map(() => false);
-    const renderBridge = () => {
-      bridgeGrid.innerHTML = pairs.map((item, idx) => {
-        const isSys = states[idx];
-        return `<article class="bridge-card${isSys ? " is-system" : ""}" data-bridge-idx="${idx}" tabindex="0" role="button" aria-pressed="${isSys}">
-          <div class="bridge-card__head">
-            <span class="bridge-card__pill">${isSys ? "SYSTEM SOLUTION · 系统解法" : "FIELD BOTTLENECK · 一线卡点"}</span>
-            <span class="eyebrow">0${idx + 1}</span>
-          </div>
-          <div>
-            <h4 class="bridge-card__title">${esc(isSys ? item.sysTitle : item.fieldTitle)}</h4>
-            <p class="bridge-card__desc">${esc(isSys ? item.sysDesc : item.fieldDesc)}</p>
-          </div>
-          <div class="bridge-card__foot">
-            <span>${isSys ? "点击切回一线卡点 ↺" : "点击透视系统实现 ⇄"}</span>
-            <a class="bridge-card__link" href="./cases/${item.slug}/" data-track="case_open" data-track-label="xp-${item.slug}">${esc(item.cta)}</a>
-          </div>
-        </article>`;
-      }).join("");
-    };
-
-    const toggleCard = (idx) => {
-      states[idx] = !states[idx];
-      const allSys = states.every(Boolean);
-      const allField = states.every((v) => !v);
-      modeFieldBtn?.setAttribute("aria-pressed", String(allField));
-      modeSystemBtn?.setAttribute("aria-pressed", String(allSys));
-      renderBridge();
-    };
-
-    bridgeGrid.addEventListener("click", (event) => {
-      if (event.target.closest("a")) return;
-      const card = event.target.closest("[data-bridge-idx]");
-      if (!card) return;
-      toggleCard(Number(card.dataset.bridgeIdx));
-    });
-    bridgeGrid.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      const card = event.target.closest("[data-bridge-idx]");
-      if (!card || event.target.closest("a")) return;
-      event.preventDefault();
-      toggleCard(Number(card.dataset.bridgeIdx));
-    });
-
-    modeFieldBtn?.addEventListener("click", () => {
-      states.fill(false);
-      modeFieldBtn.setAttribute("aria-pressed", "true");
-      modeSystemBtn?.setAttribute("aria-pressed", "false");
-      renderBridge();
-    });
-    modeSystemBtn?.addEventListener("click", () => {
-      states.fill(true);
-      modeSystemBtn.setAttribute("aria-pressed", "true");
-      modeFieldBtn?.setAttribute("aria-pressed", "false");
-      renderBridge();
-    });
-
-    renderBridge();
-  }
+  });
 }
 
 function setupApproachWorkbench() {
@@ -655,48 +498,48 @@ function setupApproachWorkbench() {
     const steps = [
       {
         num: "01",
-        short: "找环节算 ROI",
-        title: "Step 01 · 找到值得自动化的环节",
-        body: "从审批、结算、排班、日报这些真实链路里，筛出高频重复、易错、口径不一的节点；动手前先算清维护成本与 ROI，算不过来的绝不硬做。",
-        deliverables: ["环节清单", "收益 / 维护成本测算", "范围边界定义"],
+        short: "先算值不值得做",
+        title: "第一步 · 先算清楚值不值得做",
+        body: "从审批、结算、排班、日报这些天天碰到的活里，挑最重复、最容易出错的一步。动手前先算维护成本，维护比省下来的时间还费劲就不做。",
+        deliverables: ["环节清单", "收益和成本估算", "明确不做的范围"],
         caseSlug: "daily-report-engine",
-        caseLabel: "例：日报引擎选择模板化而非 OCR →",
+        caseLabel: "例：日报工具只接 Excel 模板，不碰 OCR →",
       },
       {
         num: "02",
-        short: "把约束写成规则",
-        title: "Step 02 · 把业务约束写成可执行规则",
-        body: "将分散在口头经验里的约束，收敛成流程图、字段口径表、异常分类与冲突校验条件——让系统能执行、能拒绝，而不是停留在需求形容词里。",
+        short: "把规矩写清楚",
+        title: "第二步 · 把业务规矩写成代码能判的条件",
+        body: "哪些情况算冲突、字段按什么口径算、异常怎么标红——先落成白纸黑字的规则和流程图，再写代码，不靠口头约定。",
         deliverables: ["业务流程图", "字段口径表", "冲突与异常规则"],
         caseSlug: "work-calendar",
-        caseLabel: "例：项目排班的保存前冲突阻断 →",
+        caseLabel: "例：排班保存前先挡住人员撞期 →",
       },
       {
         num: "03",
-        short: "做受控原型与 Agent",
-        title: "Step 03 · 交付能跑的受控原型与 Agent",
-        body: "交付可访问的上线版本与干净代码仓库。涉及 LLM 时明确职责分工：模型提候选、服务端先裁决、关键写入必须人工确认，安全性绝不依赖提示词。",
-        deliverables: ["上线演示版本", "公开代码仓库", "Skill / Tool 契约边界"],
+        short: "做出能跑的版本",
+        title: "第三步 · 做出能直接点开用的版本",
+        body: "不只停在原型图，直接做出上线链接和代码仓库。用到大模型的地方分工很明确：模型帮着理解和起草，真正改数据和查权限必须由服务端代码把关。",
+        deliverables: ["在线可访问链接", "公开代码仓库", "工具调用边界说明"],
         caseSlug: "enterprise-policy-rag",
-        caseLabel: "例：企业制度 RAG 权限前置与拒答 →",
+        caseLabel: "例：制度 RAG 权限先过滤，没依据就拒答 →",
       },
       {
         num: "04",
-        short: "回放与回归门禁",
-        title: "Step 04 · 用历史回放与自动化门禁验收",
-        body: "不拿一次性演示当交付结果：通过历史模板回放、脱敏试排、多源交叉比对与 CI 评测门禁（Hit@5 < 95% 阻断发布）保证每次迭代可重跑验证。",
-        deliverables: ["验收口径", "脱敏回放样例", "CI 自动化回归用例"],
+        short: "拿真实数据验一遍",
+        title: "第四步 · 拿历史数据和测试集验一遍",
+        body: "不拿演示数据交差：日报拿过去的历史模板重跑，排班拿脱敏班组试排，RAG 跑 40 题评测集，低于 95% 直接拦住不让上线。",
+        deliverables: ["验收口径", "历史回放样例", "自动回归测试"],
         caseSlug: "enterprise-policy-rag",
-        caseLabel: "例：40 题私有评测集与 95% 发布门禁 →",
+        caseLabel: "例：40 题离线评测与 95% 上线门槛 →",
       },
       {
         num: "05",
-        short: "写清边界与止损",
-        title: "Step 05 · 写清系统边界，必要时果断叫停",
-        body: "每个上线案例都明确列出风险、降级路径与未覆盖范围；遇到准确率或维护成本不成立的 PoC 敢于及时止损，并把复盘沉淀成下一个项目的护栏。",
-        deliverables: ["风险与边界说明", "降级兜底策略", "PoC 止损复盘结论"],
+        short: "写清边界，不对就停",
+        title: "第五步 · 写清能做什么、不能做什么",
+        body: "每个工具都会把适用范围、弱网降级和局限性摊开写明白。像 PDF 账单自动解析那样准度不够、模板老变的，试跑完就果断停掉。",
+        deliverables: ["边界与局限说明", "异常兜底方式", "叫停复盘记录"],
         caseSlug: "weather-fx-agent",
-        caseLabel: "例：汇率 Agent 工具失败回传与弱网降级 →",
+        caseLabel: "例：汇率工具接口报错时原样解释与缓存兜底 →",
       },
     ];
 
@@ -723,7 +566,7 @@ function setupApproachWorkbench() {
         <p>${esc(s.body)}</p>
         <div class="pipeline-stage__deliverables">${s.deliverables.map((d) => `<span>+ ${esc(d)}</span>`).join("")}</div>
         <div class="pipeline-stage__foot">
-          <span class="eyebrow">真实项目证据</span>
+          <span class="eyebrow">对应项目</span>
           <a class="tlink" href="./cases/${s.caseSlug}/" data-track="case_open" data-track-label="approach-${s.caseSlug}">${esc(s.caseLabel)}</a>
         </div>`;
     };
@@ -749,36 +592,36 @@ function setupApproachWorkbench() {
   if (guardrailGrid) {
     const guards = [
       {
-        rule: "服务端先判断，模型提候选，人确认才写入。",
-        desc: "排班 Skill 不拥有绕过规则的特权写入；所有冲突与权限裁决均留在服务端代码里。",
-        btnLabel: "▶ 模拟 AI 跳过确认直写排班",
+        rule: "模型只提建议，改数据必须服务端检查 + 人点头。",
+        desc: "排班 Skill 不能绕过网页规则直接写库，撞期和版本冲突都由服务端挡住。",
+        btnLabel: "点一下试跑：跳过确认直接写库",
         logCmd: "$ skill.patch({ worker: 'W-02', date: '12-04', skipConfirm: true })",
-        logStatus: "✖ BLOCKED [409 REVISION_MISMATCH / CONFIRM_REQUIRED]",
-        logDetail: "→ 服务端已拒绝写入：检测到工单时间重叠且缺少用户显式确认，数据库零脏写。",
+        logStatus: "✖ 已拦住 [409 REVISION_MISMATCH / 缺少用户确认]",
+        logDetail: "→ 检测到同一人员时间重叠，且未经过人工确认，本次未写库。",
       },
       {
-        rule: "权限在检索之前，不在回答之后。",
-        desc: "企业制度 RAG 先按角色 ACL 过滤语料再执行混合检索，无授权证据时 100% 拒答。",
-        btnLabel: "▶ 模拟访客提问财务审批制度",
+        rule: "先滤权限再查资料，绝不靠提示词防泄密。",
+        desc: "企业制度 RAG 在检索之前就按角色筛掉无权看的文档，没依据就老实拒答。",
+        btnLabel: "点一下试跑：访客问财务报销制度",
         logCmd: "$ rag.query({ role: 'guest', q: '五千元以上差旅费谁审批？' })",
-        logStatus: "✖ ACL-FIRST [0 授权候选 · FAIL-CLOSED]",
-        logDetail: "→ 财务制度文档未进入召回池，系统返回受控拒答，越权泄露 = 0。",
+        logStatus: "✖ 已拦住 [ACL-FIRST · 0 条授权文档]",
+        logDetail: "→ 财务制度根本没进检索池，系统直接拒答，越权结果 = 0。",
       },
       {
-        rule: "所有数字必须能重跑，不拿演示凑数。",
-        desc: "4h → 6min 来自历史模板回放；RAG 每次改动必须过 40 题评测门禁。",
-        btnLabel: "▶ 模拟召回率跌破 95% 尝试上线",
+        rule: "效果数字得能重跑，没测出来就不瞎写。",
+        desc: "日报 4h → 6min 拿历史模板跑过；RAG 每次改代码都自动跑 40 题评测。",
+        btnLabel: "点一下试跑：召回率跌破 95% 提代码",
         logCmd: "$ pytest evals/test_rag_gate.py  # Hit@5 = 92.5%",
-        logStatus: "✖ GATE FAILED [Hit@5 92.5% < 95.0% 门禁阈值]",
-        logDetail: "→ GitHub Actions 自动阻断合并与发布，需修复召回退化后方可放行。",
+        logStatus: "✖ 门禁未通过 [92.5% < 95.0% 最低要求]",
+        logDetail: "→ CI 直接拦下本次提交，查清退化原因修好后才能发布。",
       },
       {
-        rule: "算不过维护成本的自动化，果断不做。",
-        desc: "PDF 账单自动化 PoC 经实测后主动叫停，避免把一次性酷炫做成长期维护负债。",
-        btnLabel: "▶ 模拟接入高频变更非标 PDF 账单",
-        logCmd: "$ eval_roi({ ocr_acc: 0.89, target: 0.995, template_churn: 'high' })",
-        logStatus: "✖ ROI REJECTED [未达财务级门槛 · 维护成本超标]",
-        logDetail: "→ 触发止损规则：停止投入正式开发，保留复盘并收束日报至结构化模板范围。",
+        rule: "维护比省下来的时间还费劲，就不做。",
+        desc: "PDF 账单解析试跑后算清账直接停掉，不为了做个酷炫 Demo 留长期烂摊子。",
+        btnLabel: "点一下试跑：接入频繁改版的非标 PDF",
+        logCmd: "$ check_roi({ ocr_acc: 0.89, required: 0.995, template_change: 'high' })",
+        logStatus: "✖ 触发止损 [准度达不到财务要求，维护成本倒挂]",
+        logDetail: "→ 停止进入正式流程，保留复盘记录，后续日报只做结构化 Excel。",
       },
     ];
 
@@ -803,7 +646,7 @@ function setupApproachWorkbench() {
         btn.setAttribute("aria-expanded", String(open));
         card.classList.toggle("is-triggered", open);
         consoleEl.hidden = !open;
-        btn.textContent = open ? "↺ 重置模拟" : guards[idx].btnLabel;
+        btn.textContent = open ? "收起结果" : guards[idx].btnLabel;
       });
     });
   }
