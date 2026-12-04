@@ -39,7 +39,7 @@ function corePanel(project, position) {
     .filter(([, value]) => value)
     .map(([label, value]) => `<div><dt class="eyebrow">${label}</dt><dd>${esc(value)}</dd></div>`)
     .join("");
-  return `<article class="case-panel reveal">
+  return `<article class="case-panel reveal" data-project="${esc(project.id)}">
     <div class="case-panel__copy">
       <p class="eyebrow"><b>${esc(project.index)}</b> &amp; ${esc(project.statusLabel)}</p>
       <h3><a href="${href}" data-track="case_open" data-track-label="${esc(project.slug)}-title">${titleMarkup(project.title)}</a></h3>
@@ -57,7 +57,7 @@ function corePanel(project, position) {
 
 function moreRow(project) {
   const href = `./cases/${project.slug}/`;
-  return `<li class="more-row reveal">
+  return `<li class="more-row reveal" data-project="${esc(project.id)}">
     <span class="eyebrow">${esc(project.index)}</span>
     <a class="more-row__title" href="${href}" data-track="case_open" data-track-label="${esc(project.slug)}-title">${titleMarkup(project.title)}</a>
     <span class="more-row__tagline">${esc(project.tagline)}</span>
@@ -76,7 +76,7 @@ function galleryCard(project) {
     .slice(0, 2)
     .map((item) => `<li><small>${esc(item.label)}</small><strong>${esc(item.value)}</strong></li>`)
     .join("");
-  return `<article class="gallery-card">
+  return `<article class="gallery-card" data-project="${esc(project.id)}">
     <a class="gallery-card__media" href="${href}" data-gallery-cursor data-track="case_open" data-track-label="${esc(project.slug)}-gallery-cover">
       <img src="${esc(project.cover)}" alt="${esc(project.coverAlt || project.title)}" loading="lazy" decoding="async" />
     </a>
@@ -199,10 +199,19 @@ function setupWorkGallery() {
   const focusCard = (card) => {
     track.classList.add("has-focus");
     cards.forEach((item) => item.classList.toggle("is-focused", item === card));
+    const accent = getComputedStyle(card).getPropertyValue("--case-accent").trim();
+    if (accent) {
+      if (cursor) cursor.style.background = accent;
+      if (progressBar) progressBar.style.background = accent;
+      if (counterEl) counterEl.style.color = accent;
+    }
   };
   const clearFocus = () => {
     track.classList.remove("has-focus");
     cards.forEach((item) => item.classList.remove("is-focused"));
+    if (cursor) cursor.style.removeProperty("background");
+    if (progressBar) progressBar.style.removeProperty("background");
+    if (counterEl) counterEl.style.removeProperty("color");
   };
   cards.forEach((card) => {
     card.addEventListener("pointerenter", () => focusCard(card));

@@ -7,7 +7,7 @@ const source = await readFile(join(root, "data/projects.js"), "utf8");
 const dataUrl = `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`;
 const { PROJECTS: SOURCE_PROJECTS, PROJECT_MANAGEMENT_META = {} } = await import(dataUrl);
 
-const ASSET_VERSION = "20261201-perf1";
+const ASSET_VERSION = "20261204-color";
 const PROJECTS = [...SOURCE_PROJECTS]
   .sort((a, b) => (a.homeOrder ?? 99) - (b.homeOrder ?? 99))
   .map((project, position) => ({ ...project, index: String(position + 1).padStart(2, "0") }));
@@ -235,7 +235,7 @@ async function page(project, position) {
 <meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /><meta name="twitter:card" content="summary_large_image" /><meta name="theme-color" content="#000000" />
 ${headAssets("../../")}<link rel="stylesheet" href="../../styles.css?v=${ASSET_VERSION}" />
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CreativeWork", name: project.titleLong, description: details.summary || focus.tagline, url: canonical, image: socialImage, author: { "@type": "Person", name: "郭伟南", alternateName: "Karma Taylor" } })}</script></head>
-<body class="case-page"><div class="grain" aria-hidden="true"></div><div class="bezel" aria-hidden="true"></div>
+<body class="case-page" data-project="${esc(project.id)}"><div class="grain" aria-hidden="true"></div><div class="bezel" aria-hidden="true"></div>
 <div class="navwrap" id="navwrap"><nav class="notch" id="topnav" aria-label="主导航"><div class="notch__side notch__side--left"><a href="../../#about">速览</a><a href="../../#experience">经历</a><a href="../../#work" aria-current="true">案例</a></div><a class="logo" href="../../" aria-expanded="false" aria-controls="topnav" aria-label="Vinan · 回到开屏 / 打开导航"><span>Vinan</span></a><div class="notch__side notch__side--right"><a href="../../#approach">方法</a><a href="../../#proof">证据</a><a href="../../#contact">联系</a></div></nav></div>
 <div class="page"><main><section class="case-hero"><div class="atmosphere" aria-hidden="true"></div><div class="view__bar"><a class="tlink tlink--back" href="../../#work">← 全部案例</a><span class="view__bar-right"><span class="eyebrow">案例 ${esc(project.index)} / ${String(PROJECTS.length).padStart(2, "0")}</span><a class="tlink tlink--back" href="../../resume.pdf" download="郭伟南-简历.pdf" data-track="resume_download" data-track-label="case-bar-${esc(slug)}">下载简历 <span aria-hidden="true">↓</span></a></span></div><p class="eyebrow reveal"><b>${esc(project.index)}</b> &amp; ${esc(project.statusLabel || "PROJECT CASE")}</p><h1 class="reveal">${titleMarkup(project.titleLong)}</h1><p class="reveal">${esc(focus.tagline || project.hoverValue)}</p><div class="case-actions reveal">${action(external, live ? "访问上线版本" : "查看 GitHub", "pill pill--solid", live ? "live_open" : "github_open", slug)}${live && github?.href ? action(github, "查看 GitHub", "pill", "github_open", slug) : ""}</div><figure class="case-hero-media reveal"><img src="${heroImage}" fetchpriority="high" alt="${esc(project.cover?.alt || project.title)}" /><figcaption>${evidenceNotice(project)}</figcaption></figure></section>
 <div class="sheet sheet--case"><section class="case-intro shell" aria-label="案例速览"><div><p class="eyebrow"><b>+</b> 速览</p><p class="case-intro__summary">${esc(details.summary || project.hoverValue)}</p></div><dl class="case-snapshot">${snapshot.map(([label, value]) => `<div><dt class="eyebrow">${label}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl></section>
