@@ -59,46 +59,46 @@ export const CASES = [
     "index": "02",
     "slug": "work-calendar",
     "tier": "core",
-    "title": "项目排班协同系统（Work Calendar Skill）",
-    "titleLong": "项目排班协同系统（Work Calendar Skill）",
-    "statusLabel": "Skill 协同",
-    "summary": "面向项目排班的网页与 Codex Skill 协同系统。核心不是让 AI 直接操作数据，而是让每一项自然语言变更都经过读取、预览、确认、服务端裁决与审计。",
-    "tagline": "让自然语言排班具备与网页端一致的权限、冲突规则、版本控制与审计边界。",
-    "role": "需求拆解、规则设计、前端交付",
-    "scenario": "多班组项目排期协调（脱敏）",
-    "verification": "脱敏场景试排与冲突回归",
+    "title": "项目排班协同系统（Work Calendar Skill & MCP）",
+    "titleLong": "项目排班协同系统（Work Calendar Skill & MCP）",
+    "statusLabel": "Skill / MCP 协同",
+    "summary": "面向多人项目排班的 Web + Codex Skill + WorkBuddy MCP 协同系统。支持自然语言查班、智能找人与负荷巡检，所有写入均经预览冲突、人工确认、乐观锁和 Postgres 事务把关，并支持网页端自动同步与按月脱敏 Excel 导出。",
+    "tagline": "让自然语言查班、找人和调班，遵守跟网页端一样的权限、防撞期、乐观锁和审计规矩。",
+    "role": "排班规则、MCP / Skill 接口、云端同步与前后端交付",
+    "scenario": "多班组项目排期、智能找人与负荷巡检（脱敏）",
+    "verification": "8 组 CI 契约与 Postgres 并发测试 + 脱敏试排与 MCP 联调",
     "results": [
       {
-        "label": "AI 写入",
-        "value": "预览后需明确确认"
+        "label": "AI 入口",
+        "value": "Skill + MCP（8 工具）"
       },
       {
-        "label": "并发保护",
-        "value": "expectedRevision"
+        "label": "写入防线",
+        "value": "先预览 + 确认 + 事务锁"
       },
       {
-        "label": "权限边界",
-        "value": "角色 + 可轮换 Key"
+        "label": "Web 新能力",
+        "value": "云端自动同步 + 脱敏导出"
       },
       {
-        "label": "隐私策略",
-        "value": "匿名 ID + 最小审计"
+        "label": "CI 校验",
+        "value": "8 组自动化契约与并发测试"
       }
     ],
     "outcomes": [
-      "网页与 Codex Skill 共享同一受控排班接口",
-      "每次变更先预览冲突，再经用户确认写入",
-      "revision 校验拒绝多人协作时的静默覆盖"
+      "网页、Codex Skill 与 WorkBuddy MCP 共用一套服务端接口，支持查班、智能找人与负荷巡检",
+      "写库前必须先预览撞期、等人工确认，再用 Postgres 事务和 expectedRevision 原子落库",
+      "支持 Web 云端自动同步、按月脱敏 Excel 导出，以及企业版 v2 草稿审批与排他锁基础"
     ],
     "tech": [
-      "Codex work-calendar Skill",
+      "WorkBuddy MCP / Codex Skill",
       "Supabase Edge Function",
       "Supabase Auth / Postgres",
       "React 19 / Vite",
       "TypeScript / Deno",
-      "SheetJS 本地名单解析"
+      "SheetJS 本地读写与脱敏导出"
     ],
-    "status": "公开演示原型",
+    "status": "公开演示 + MCP 联调",
     "cover": "./assets/covers/calendar-1.webp",
     "coverAlt": "项目排班协同系统界面",
     "live": {
@@ -117,14 +117,14 @@ export const CASES = [
     "index": "03",
     "slug": "enterprise-policy-rag",
     "tier": "core",
-    "title": "企业制度 RAG：权限与证据可追溯问答",
-    "titleLong": "企业制度 RAG：权限与证据可追溯问答（Enterprise Policy RAG Demo）",
+    "title": "企业制度问答 RAG（权限过滤与原文引用）",
+    "titleLong": "企业制度问答 RAG：角色权限过滤与原文引用（Enterprise Policy RAG）",
     "statusLabel": "公开合成数据 Demo",
-    "summary": "面向公开合成企业制度数据的 RAG 作品：以 ACL-first、混合检索、证据溯源和 fail-closed，把“能回答”收束为可授权、可解释、可回归验证的问答路径。私有评测集 Hit@5 97.5%，ACL 越权为 0。",
-    "tagline": "让企业问答只基于当前角色有权访问、且能够被逐条追溯的证据回答。",
-    "role": "权限边界、检索链路、证据与评测设计",
-    "scenario": "企业制度与风险问答（公开合成数据）",
-    "verification": "私有 40 题评测（Hit@5 97.5%）、访客／财务角色对比、X-Ray 证据检查与回归门禁",
+    "summary": "给企业内部查报销、合同和制度文档做的 RAG 工具（公开演示用合成数据）：查资料前先按角色筛权限，再用 BM25 + BGE-M3 混合检索并附原文编号，查不到就直接拒答。40 题私有评测集 Hit@5 97.5%，越权 0 条。",
+    "tagline": "查公司制度前先卡角色权限，每条回答都附原文编号，查不到就直接说答不了。",
+    "role": "权限过滤、混合检索、引用校验与离线评测",
+    "scenario": "公司内部查报销、合同与制度（公开合成数据）",
+    "verification": "40 题私有评测（Hit@5 97.5%）、访客与财务角色实测、X-Ray 排查与 95% 门禁",
     "results": [
       {
         "label": "Hit@5",
@@ -135,18 +135,18 @@ export const CASES = [
         "value": "85.0% / 88.9"
       },
       {
-        "label": "ACL 越权",
-        "value": "0 候选 · 0 结果"
+        "label": "越权条数",
+        "value": "候选 0 · 回答 0"
       },
       {
-        "label": "回归门禁",
-        "value": "Hit@5 < 95% 即阻断"
+        "label": "发布门槛",
+        "value": "Hit@5 低于 95% 拦截"
       }
     ],
     "outcomes": [
-      "私有 40 题评测 Hit@5 从 dense 基线 67.5% 提到 97.5%",
-      "ACL-first 让未授权制度不参与召回：越权候选与越权结果均为 0",
-      "无证据、非法引用或服务异常时 fail-closed 拒答"
+      "40 题私有评测集上，Hit@5 从纯向量基线的 67.5% 提到 97.5%（39 / 40）",
+      "检索前先按角色滤掉无权看的文档（ACL-first），访客与财务角色实测越权 0 条",
+      "查不到依据、引用编号对不上或接口出错时直接拒答，不硬编答案"
     ],
     "tech": [
       "Python 3.12",

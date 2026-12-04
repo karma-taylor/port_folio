@@ -1,4 +1,4 @@
-import { CASES } from "./data/case-manifest.js?v=20261204-color";
+import { CASES } from "./data/case-manifest.js?v=20261204-cal-mcp";
 import { setupNav } from "./nav.js?v=20261201-perf1";
 import { setupHeroAmbient } from "./hero-ambient.js?v=20261204-interactive";
 
@@ -353,7 +353,7 @@ function renderToolCloud() {
 const PROOF_CATEGORY = {
   "enterprise-rag": ["gate"],
   report: ["replay"],
-  calendar: ["replay"],
+  calendar: ["gate", "replay"],
   money: ["replay"],
   digest: ["cross"],
   fx: ["cross"],
@@ -433,8 +433,8 @@ function setupExperienceWorkbench() {
   const rows = [
     {
       q: "多人排期容易撞车，同时改表还会把别人刚填的覆盖掉",
-      tag: "排班 Skill",
-      answer: "把冲突校验和版本号（expectedRevision）写进服务端接口。不管从网页还是自然语言改排班，都要先预览撞期、人点确认后再写库。",
+      tag: "排班 Skill / MCP",
+      answer: "把冲突校验、Postgres 事务写入和版本号（expectedRevision）写进服务端接口。不管从网页、Codex Skill 还是 WorkBuddy MCP 改排班，都要先预览撞期、人点确认后再写库，网页端还会自动同步新版本。",
       slug: "work-calendar",
       cta: "看排班系统案例 →",
     },
@@ -593,7 +593,7 @@ function setupApproachWorkbench() {
     const guards = [
       {
         rule: "模型只提建议，改数据必须服务端检查 + 人点头。",
-        desc: "排班 Skill 不能绕过网页规则直接写库，撞期和版本冲突都由服务端挡住。",
+        desc: "排班 Skill 与 WorkBuddy MCP 不能绕过网页规则直接写库，本地强校验确认标志，撞期和版本冲突全由服务端与 Postgres 事务挡住。",
         btnLabel: "点一下试跑：跳过确认直接写库",
         logCmd: "$ skill.patch({ worker: 'W-02', date: '12-04', skipConfirm: true })",
         logStatus: "✖ 已拦住 [409 REVISION_MISMATCH / 缺少用户确认]",
