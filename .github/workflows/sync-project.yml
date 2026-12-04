@@ -1,0 +1,117 @@
+name: Auto-sync portfolio from project repos
+
+on:
+  repository_dispatch:
+    types: [project-updated]
+  workflow_dispatch:
+    inputs:
+      project_id:
+        description: "要同步的项目 ID（all 表示扫描全部 6 个项目）"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - calendar
+          - enterprise-rag
+          - digest
+          - money
+          - fx
+          - report
+      force:
+        description: "即使 commit SHA 相同也强制重新同步文案与截图"
+        required: false
+        default: false
+        type: boolean
+      skip_screenshot:
+        description: "跳过线上页面重截封面"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: portfolio-sync-${{ github.event.client_payload.project_id || inputs.project_id || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait briefly for upstream demo deploy
+        if: github.event_name == 'repository_dispatch'
+        run: sleep 45
+
+      - name: Checkout port_folio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python and Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies and Playwright Chromium + CJK fonts
+        run: |
+          npm ci
+          python -m pip install --upgrade pip pillow
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          npx playwright install chromium --with-deps
+
+      - name: Run project sync (AI copy + live screenshot)
+        id: sync
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          SUBREPO_TOKEN: ${{ secrets.SUBREPO_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PROJECT_ID="${{ github.event.client_payload.project_id || inputs.project_id || 'all' }}"
+          FLAGS=""
+          if [ "${{ inputs.force }}" = "true" ]; then FLAGS="$FLAGS --force"; fi
+          if [ "${{ inputs.skip_screenshot }}" = "true" ]; then FLAGS="$FLAGS --skip-screenshot"; fi
+          node ./tools/sync-project-update.mjs --project "$PROJECT_ID" $FLAGS
+
+      - name: Rebuild images, case pages, and run Playwright audit
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          npm run images
+          npm run build
+          npm run audit:home
+
+      - name: Open or update Pull Request
+        if: steps.sync.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: ${{ steps.sync.outputs.target_branch }}
+          delete-branch: true
+          commit-message: ${{ steps.sync.outputs.pr_title }}
+          title: ${{ steps.sync.outputs.pr_title }}
+          body-path: tmp-sync-summary.md
+          add-paths: |
+            data/projects.js
+            data/case-manifest.js
+            data/sync-state.json
+            cases/
+            assets/src/
+            assets/covers/
+            assets/og/
+            assets/apple-touch-icon.png
+            index.html
+            script.js
+            tools/build-case-pages.mjs

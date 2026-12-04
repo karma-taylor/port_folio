@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "projects": {
+    "calendar": {
+      "repo": "karma-taylor/work_calendar",
+      "branch": "main",
+      "lastSyncedSha": "eae5ace35e3720ccb8e929ada48a2929aa67f68f",
+      "lastSyncedAt": "2026-12-04T18:06:00+08:00",
+      "liveUrl": "https://work-calendar-52c.pages.dev",
+      "capture": {
+        "enabled": true,
+        "output": "assets/src/calendar-cover-auto.png",
+        "viewport": { "width": 1360, "height": 860 },
+        "waitMs": 1200
+      }
+    },
+    "enterprise-rag": {
+      "repo": "karma-taylor/hybrid-rag-mvp",
+      "branch": "main",
+      "lastSyncedSha": "d6e9ac38bc57c8c94cab8831bcec4992c77aa2af",
+      "lastSyncedAt": "2026-12-04T18:06:00+08:00",
+      "liveUrl": null,
+      "capture": {
+        "enabled": false
+      }
+    },
+    "digest": {
+      "repo": "karma-taylor/Daily_digest",
+      "branch": "main",
+      "lastSyncedSha": "b353e764d13fe7b0ea0684e8b1be53aa82c00852",
+      "lastSyncedAt": "2026-12-04T18:06:00+08:00",
+      "liveUrl": "https://hamhome-digest-web.pages.dev/digest",
+      "capture": {
+        "enabled": true,
+        "output": "assets/src/digest-cover-auto.png",
+        "viewport": { "width": 1360, "height": 860 },
+        "waitMs": 1500
+      }
+    },
+    "money": {
+      "repo": "karma-taylor/money_classify",
+      "branch": "main",
+      "lastSyncedSha": "b4185512860de72990f86049619551438a949a29",
+      "lastSyncedAt": "2026-12-04T18:06:00+08:00",
+      "liveUrl": "https://karma-taylor.github.io/money_classify/",
+      "capture": {
+        "enabled": true,
+        "output": "assets/src/money-cover-auto.png",
+        "viewport": { "width": 1360, "height": 860 },
+        "waitMs": 1200
+      }
+    },
+    "fx": {
+      "repo": "karma-taylor/weather-fx-agent",
+      "branch": "main",
+      "lastSyncedSha": "cfd8449e76d9465a4163c5abc524df3214feeffd",
+      "lastSyncedAt": "2026-12-04T18:06:00+08:00",
+      "liveUrl": "https://karmacat-weather-fx-agent.hf.space",
+      "capture": {
+        "enabled": true,
+        "output": "assets/src/fx-cover-auto.png",
+        "viewport": { "width": 1360, "height": 860 },
+        "waitMs": 1800
+      }
+    },
+    "report": {
+      "repo": "karma-taylor/Daily_report",
+      "branch": "main",
+      "lastSyncedSha": "ec00e94679d8e55fc224b49024d7ebce84a9a008",
+      "lastSyncedAt": "2026-12-04T18:06:00+08:00",
+      "liveUrl": null,
+      "capture": {
+        "enabled": false
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 import fs from "node:fs/promises";
-import { createReadStream } from "node:fs";
+import { createReadStream, existsSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,7 +9,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
 const OUTPUT_DIR = path.resolve(ROOT_DIR, "tmp-playwright-audit");
-const CHROME_PATH = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const DEFAULT_WIN_CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const CHROME_PATH = process.env.CHROME_PATH || (existsSync(DEFAULT_WIN_CHROME) ? DEFAULT_WIN_CHROME : undefined);
 const HOST = "127.0.0.1";
 
 const MIME = {
@@ -89,7 +90,7 @@ async function main() {
 
   const browser = await chromium.launch({
     headless: true,
-    executablePath: CHROME_PATH,
+    ...(CHROME_PATH ? { executablePath: CHROME_PATH } : {}),
     args: ["--no-proxy-server"],
   });
 

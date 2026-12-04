@@ -1,5 +1,6 @@
 // Renders the site share card (assets/og/site.jpg) and apple-touch-icon from HTML,
 // using the self-hosted fonts. Run from the repo root: node tools/render-brand-assets.mjs
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,7 +42,9 @@ p { margin-top: 22px; font: 500 30px/1.4 Manrope, ${cjk}; color: rgba(238, 241, 
 const svg = await readFile(join(root, "favicon.svg"), "utf8");
 const icon = `<!doctype html><html><body style="margin:0;background:#000">${svg.replace("<svg ", '<svg width="180" height="180" ')}</body></html>`;
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe" });
+const defaultWinChrome = "C:/Program Files/Google/Chrome/Application/chrome.exe";
+const executablePath = process.env.CHROME_PATH || (existsSync(defaultWinChrome) ? defaultWinChrome : undefined);
+const browser = await chromium.launch(executablePath ? { executablePath } : {});
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(card, { waitUntil: "load" });
 await page.evaluate(() => document.fonts.ready);

@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node ./tools/build-case-pages.mjs",
     "images": "python ./tools/optimize-images.py && node ./tools/render-brand-assets.mjs",
-    "audit:home": "node ./tools/playwright-home-audit.mjs"
+    "audit:home": "node ./tools/playwright-home-audit.mjs",
+    "sync:project": "node ./tools/sync-project-update.mjs"
   },
   "repository": {
     "type": "git",
