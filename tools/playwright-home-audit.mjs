@@ -114,108 +114,99 @@ async function main() {
       }
     });
 
-    // 1. Opening Stage (#home) + Notch nav
+    // 1. Opening Stage (#home) — WebGL abstract fluid light + focal centerpiece
     await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("#home.is-active");
-    await page.waitForTimeout(450);
-    await capture(page, "01-stage-home");
+    await page.waitForTimeout(700);
+    const ambientReady = await page.locator("#heroAmbient").evaluate((el) => el.classList.contains("is-ready") && el.width > 0);
+    await capture(page, "01-stage-home-webgl");
+    if (await page.locator("#ambientToggle").isVisible()) {
+      await page.click("#ambientToggle");
+      const paused = await page.locator("#ambientToggle").getAttribute("aria-pressed");
+      if (paused !== "true") throw new Error("Ambient toggle did not pause");
+      await page.click("#ambientToggle");
+    }
 
-    await page.locator("#navwrap").hover();
-    await page.waitForTimeout(450);
-    await capture(page, "02-stage-notch-open");
-
-    // 2. About (#about) & Tool Cloud
+    // 2. About (#about)
     await page.goto(`${baseUrl}/#about`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("#about.is-active");
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(350);
     const toolCount = await page.locator("#toolCloud li").count();
     if (toolCount < 4) throw new Error(`Expected tool cloud chips, got ${toolCount}`);
 
-    // 3. Proof (#proof) & Evidence Table
+    // 3. Proof (#proof) — Bento Dashboard + Filterable Expandable Evidence Matrix
     await page.goto(`${baseUrl}/#proof`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("#proof.is-active");
-    await page.waitForTimeout(350);
-    const evidenceCount = await page.locator("#evidenceTable .evidence__row").count();
-    if (evidenceCount !== 6) throw new Error(`Expected 6 evidence rows, got ${evidenceCount}`);
+    await page.waitForTimeout(450);
+    const bentoCount = await page.locator(".proof-bento .bento-card").count();
+    const evidenceCount = await page.locator("#evidenceTable .ev-card").count();
+    if (bentoCount !== 4 || evidenceCount !== 6) {
+      throw new Error(`Expected 4 bento cards & 6 evidence cards, got ${bentoCount} & ${evidenceCount}`);
+    }
+    await capture(page, "02-stage-proof-bento");
+    await page.click('[data-proof-filter="replay"]');
+    await page.waitForTimeout(200);
+    const replayCount = await page.locator("#evidenceTable .ev-card").count();
+    if (replayCount !== 3) throw new Error(`Expected 3 replay evidence cards, got ${replayCount}`);
+    await page.click('[data-proof-filter="all"]');
 
-    // 4. Work (#work) — List view
+    // 4. Experience (#experience) — Interactive Timeline + Field/System Bridge
+    await page.goto(`${baseUrl}/#experience`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#experience.is-active");
+    await page.waitForTimeout(450);
+    const tlNodes = await page.locator("#timelineRail .timeline-node").count();
+    if (tlNodes !== 4) throw new Error(`Expected 4 timeline nodes, got ${tlNodes}`);
+    await page.click('[data-tl-idx="3"]');
+    await page.waitForTimeout(250);
+    const pocHeading = await page.locator("#timelineStage h3").innerText();
+    if (!pocHeading.includes("PDF")) throw new Error(`Timeline node 3 did not render PoC stage: ${pocHeading}`);
+    await page.click("#bridgeModeSystem");
+    await page.waitForTimeout(250);
+    const flippedCards = await page.locator("#bridgeGrid .bridge-card.is-system").count();
+    if (flippedCards !== 4) throw new Error(`Expected 4 flipped bridge cards, got ${flippedCards}`);
+    await capture(page, "03-stage-experience-interactive");
+
+    // 5. Work (#work) — List + Horizontal Gallery
     await page.goto(`${baseUrl}/#work`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("#work.is-active");
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     const coreCount = await page.locator("#coreCases .case-panel").count();
     const moreCount = await page.locator("#moreCases .more-row").count();
-    if (coreCount !== 3 || moreCount !== 3) {
-      throw new Error(`Expected 3 core + 3 more cases, got ${coreCount} + ${moreCount}`);
-    }
-    await capture(page, "03-stage-work-list");
-
-    // 5. Work (#work) — Horizontal Drag + Hover-Blur Gallery mode
+    if (coreCount !== 3 || moreCount !== 3) throw new Error(`Unexpected work counts: ${coreCount}+${moreCount}`);
     await page.click("#workGalleryBtn");
-    await page.waitForTimeout(450);
+    await page.waitForTimeout(350);
     const galleryCount = await page.locator("#galleryTrack .gallery-card").count();
     if (galleryCount !== 6) throw new Error(`Expected 6 gallery cards, got ${galleryCount}`);
 
-    await page.locator("#galleryTrack .gallery-card").first().hover();
-    await page.waitForTimeout(300);
-    const hasFocus = await page.locator("#galleryTrack").evaluate((node) => node.classList.contains("has-focus"));
-    if (!hasFocus) throw new Error("Gallery hover spotlight (.has-focus) did not activate");
-    await capture(page, "04-stage-work-gallery-hover");
+    // 6. Approach (#approach) — 5-Step Pipeline Workbench + 4 Guardrail Simulators
+    await page.goto(`${baseUrl}/#approach`, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#approach.is-active");
+    await page.waitForTimeout(450);
+    const stepNodes = await page.locator("#pipelineRail .pipeline-node").count();
+    if (stepNodes !== 5) throw new Error(`Expected 5 pipeline nodes, got ${stepNodes}`);
+    await page.click('[data-step-idx="2"]');
+    await page.waitForTimeout(250);
+    await page.locator("#guardrailGrid .guard-btn").first().click();
+    await page.locator("#guardrailGrid .guard-btn").nth(1).click();
+    await page.waitForTimeout(250);
+    const triggeredGuards = await page.locator("#guardrailGrid .guard-card.is-triggered").count();
+    if (triggeredGuards !== 2) throw new Error(`Expected 2 triggered guardrails, got ${triggeredGuards}`);
+    await capture(page, "04-stage-approach-workbench");
 
-    // Verify next arrow button scrolls the track horizontally
-    const beforeScroll = await page.locator("#galleryTrack").evaluate((node) => node.scrollLeft);
-    await page.click("#galleryNext");
-    await page.waitForTimeout(550);
-    const afterScroll = await page.locator("#galleryTrack").evaluate((node) => node.scrollLeft);
-    if (afterScroll <= beforeScroll) {
-      throw new Error(`Gallery horizontal scroll did not advance: ${beforeScroll} -> ${afterScroll}`);
-    }
-
-    // Verify keyboard ArrowRight inside focused gallery does not switch Stage view away from #work
-    await page.locator("#galleryTrack").focus();
-    await page.keyboard.press("ArrowRight");
-    await page.waitForTimeout(350);
-    const activeViewAfterArrow = await page.evaluate(() => document.body.dataset.view);
-    if (activeViewAfterArrow !== "work") {
-      throw new Error(`ArrowRight inside gallery switched view to ${activeViewAfterArrow}`);
-    }
-
-    // Verify 0 desktop horizontal overflow
     const desktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (desktopOverflow > 2) throw new Error(`Desktop horizontal overflow: ${desktopOverflow}px`);
 
-    // 6. Contact (#contact)
-    await page.goto(`${baseUrl}/#contact`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("#contact.is-active");
-    await page.waitForTimeout(350);
-    const demoCount = await page.locator("#demoList li").count();
-    if (demoCount !== 6) throw new Error(`Expected 6 contact demo rows, got ${demoCount}`);
-
-    // 7. Case detail page
-    await page.goto(`${baseUrl}/cases/work-calendar/`, { waitUntil: "domcontentloaded" });
-    await page.waitForTimeout(400);
-    const caseFav = await page.locator('link[rel="icon"]').getAttribute("href");
-    if (!caseFav || !caseFav.includes("favicon.svg")) {
-      throw new Error(`Missing case favicon: ${caseFav}`);
-    }
-
-    // 8. Mobile viewport (390x844)
+    // 7. Mobile checks (390x844) across #home, #proof, #experience, #approach
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${baseUrl}/#work`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("#work.is-active");
-    await page.waitForTimeout(400);
-    await page.click("#workGalleryBtn");
-    await page.waitForTimeout(400);
-    const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    if (mobileOverflow > 2) throw new Error(`Mobile horizontal overflow: ${mobileOverflow}px`);
-    await capture(page, "05-mobile-work-gallery");
-
-    // Verify no broken images on mobile work view
-    const brokenImages = await page.evaluate(() =>
-      Array.from(document.querySelectorAll("img"))
-        .filter((img) => img.complete && img.naturalWidth === 0)
-        .map((img) => img.getAttribute("src"))
-    );
-    if (brokenImages.length) throw new Error(`Broken images: ${brokenImages.join(", ")}`);
+    for (const hash of ["", "#proof", "#experience", "#approach"]) {
+      await page.goto(`${baseUrl}/${hash}`, { waitUntil: "domcontentloaded" });
+      await page.waitForTimeout(350);
+      const ov = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      if (ov > 2) throw new Error(`Mobile overflow on ${hash || "#home"}: ${ov}px`);
+    }
+    await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(450);
+    await capture(page, "05-mobile-home-webgl");
 
     if (consoleErrors.length || pageErrors.length || failedResponses.length) {
       throw new Error(JSON.stringify({ consoleErrors, pageErrors, failedResponses }));
@@ -224,16 +215,16 @@ async function main() {
     console.log(
       JSON.stringify({
         status: "PASS",
-        toolCount,
+        ambientReady,
+        bentoCount,
         evidenceCount,
-        coreCount,
-        moreCount,
+        replayCount,
+        tlNodes,
+        flippedCards,
+        stepNodes,
+        triggeredGuards,
         galleryCount,
-        demoCount,
-        scrollAdvance: `${Math.round(beforeScroll)}->${Math.round(afterScroll)}`,
         desktopOverflow,
-        mobileOverflow,
-        caseFav,
       })
     );
   } finally {

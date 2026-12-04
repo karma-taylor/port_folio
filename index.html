@@ -20,7 +20,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="preload" href="assets/fonts/manrope-var.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=20261204-color" />
+    <link rel="stylesheet" href="styles.css?v=20261204-interactive" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -55,10 +55,23 @@
       <main id="top">
         <section class="view view--home hero" id="home" data-view aria-label="开屏">
           <div class="atmosphere" aria-hidden="true"></div>
-          <a class="hero__line" href="#about" data-track="case_open" data-track-label="hero-line"><span>郭伟南</span><i aria-hidden="true"></i><span>解决方案工程师 · Agent 开发</span><b aria-hidden="true">|</b><span>企业流程提效 / AI 工具落地</span></a>
+          <canvas id="heroAmbient" class="hero-ambient" aria-hidden="true"></canvas>
+          <div class="hero__stage">
+            <p class="hero__eyebrow">郭伟南 <i></i> 解决方案工程师 · AGENT 开发</p>
+            <h1 class="hero__title">把复杂业务规则，<br />做成可验证的 <em class="serif">Agent</em> 与工具。</h1>
+            <p class="hero__sub">海外 B 端项目一线出身，聚焦企业流程提效与 AI 工具落地——规则前置、权限可审、结果能回放。</p>
+            <div class="hero__actions">
+              <a class="pill pill--solid" href="#work" data-track="case_open" data-track-label="hero-work">浏览核心案例 <span aria-hidden="true">→</span></a>
+              <a class="pill" href="#proof" data-track="case_open" data-track-label="hero-proof">可复核证据</a>
+              <a class="pill" href="#about" data-track="case_open" data-track-label="hero-about">30 秒速览</a>
+            </div>
+          </div>
           <div class="hero__foot">
-            <p class="hero__bio"><span>重庆大学硕士，现任海外 B 端项目综合解决方案实施经理</span><span>交付日报自动化、排班 Codex Skill、企业制度 RAG 等 6 个流程提效与 AI 工具</span></p>
-            <p class="hero__meta">©2026 深圳, CN <time data-clock>--:--</time></p>
+            <p class="hero__bio"><span>重庆大学硕士 · 现任海外 B 端项目综合解决方案实施经理</span><span>已交付日报自动化、排班 Codex Skill、企业制度 RAG 等 6 个可验证案例</span></p>
+            <div class="hero__foot-row">
+              <p class="hero__meta">©2026 深圳, CN <time data-clock>--:--</time></p>
+              <button id="ambientToggle" class="ambient-toggle" type="button" aria-pressed="false">光影 · 运行中</button>
+            </div>
           </div>
         </section>
 
@@ -113,15 +126,87 @@
               <p>每个案例都写清楚结果是怎么验证的：历史模板回放、脱敏试排、多源交叉比对、角色对比与回归门禁。没有数字的地方写定性结论或「待观测」，不留空。</p>
             </div>
             <div class="reveal">
-              <div class="proof-rows">
-                <article><strong>4h <i aria-hidden="true">to</i> 6min</strong><span>单次日报生成耗时。用历史模板回放验证，而不是演示环境。</span></article>
-                <article><strong><b data-count="4">4</b><small>个</small></strong><span>已上线、点开就能用的产品，附代码仓库。</span></article>
-                <article><strong>97.5<small>% Hit@5</small></strong><span>企业制度 RAG 在私有 40 题评测集上的召回；ACL 越权候选与结果均为 0，门禁低于 95% 即阻断发布。</span></article>
-                <article><strong><b data-count="1">1</b><small>次叫停</small></strong><span>PDF 账单自动化 PoC：OCR 达不到财务级要求，算清维护成本后停止投入，保留复盘。</span></article>
+              <div class="proof-bento">
+                <article class="bento-card">
+                  <div class="bento-card__top">
+                    <span class="eyebrow">效率实测 · 模板回放</span>
+                    <span class="bento-tag bento-tag--cobalt">-97.5% 耗时</span>
+                  </div>
+                  <strong class="bento-num">4h <i aria-hidden="true">to</i> 6min</strong>
+                  <div class="bento-viz" aria-hidden="true">
+                    <div class="bar-compare">
+                      <span>人工 240m</span>
+                      <div class="bar-track"><i style="width: 100%; background: rgba(11,14,20,.18)"></i></div>
+                    </div>
+                    <div class="bar-compare">
+                      <span>引擎 6m</span>
+                      <div class="bar-track"><i style="width: 4.5%; background: #2563eb"></i></div>
+                    </div>
+                  </div>
+                  <p>单次日报生成耗时，使用历史模板回放验证，不破坏原 Excel 合并单元格与样式。</p>
+                </article>
+
+                <article class="bento-card">
+                  <div class="bento-card__top">
+                    <span class="eyebrow">离线评测 · 40 题私有集</span>
+                    <span class="bento-tag bento-tag--amber">ACL 越权 0</span>
+                  </div>
+                  <strong class="bento-num">97.5<small>% Hit@5</small></strong>
+                  <div class="bento-viz" aria-hidden="true">
+                    <svg class="mini-bars" viewBox="0 0 228 60" fill="none">
+                      <line x1="0" y1="18" x2="228" y2="18" stroke="#d64a2f" stroke-dasharray="4 3" stroke-width="1.2" />
+                      <text x="4" y="13" fill="#d64a2f" font-size="8.5" font-weight="600" font-family="DM Mono, monospace">95% 门禁红线</text>
+                      <rect x="4" y="27" width="84" height="27" rx="6" fill="rgba(11,14,20,.14)" />
+                      <text x="12" y="44" fill="#475569" font-size="9" font-family="DM Mono, monospace">67.5% Dense</text>
+                      <rect x="96" y="13" width="128" height="41" rx="7" fill="#0f766e" />
+                      <text x="106" y="37" fill="#ffffff" font-size="9.5" font-weight="600" font-family="DM Mono, monospace">97.5% BM25+BGE</text>
+                    </svg>
+                  </div>
+                  <p>低于 95% 自动阻断发布；权限在检索之前过滤，越权候选与越权结果均为 0。</p>
+                </article>
+
+                <article class="bento-card">
+                  <div class="bento-card__top">
+                    <span class="eyebrow">公网部署 · 点开即用</span>
+                    <span class="bento-tag bento-tag--emerald">LIVE × 4</span>
+                  </div>
+                  <strong class="bento-num"><b data-count="4">4</b><small>个上线产品</small></strong>
+                  <ul class="live-chips" aria-label="四个已上线产品">
+                    <li><i></i>排班 Skill</li>
+                    <li><i></i>资讯日报</li>
+                    <li><i></i>轻松配钞</li>
+                    <li><i></i>汇率 Agent</li>
+                  </ul>
+                  <p>均附公开代码仓库与实测演示路径，可直接打开检验规则与异常兜底。</p>
+                </article>
+
+                <article class="bento-card">
+                  <div class="bento-card__top">
+                    <span class="eyebrow">工程取舍 · 成本边界</span>
+                    <span class="bento-tag bento-tag--rose">ROI 止损</span>
+                  </div>
+                  <strong class="bento-num"><b data-count="1">1</b><small>次主动叫停</small></strong>
+                  <div class="bento-viz" aria-hidden="true">
+                    <div class="roi-pill-row">
+                      <span>OCR 精度未达财务级</span>
+                      <span>模板高频变化</span>
+                      <span class="is-stop">✕ 停止投入</span>
+                    </div>
+                  </div>
+                  <p>PDF 账单自动化 PoC 算清维护成本后叫停并留存复盘，直接收束后续日报范围。</p>
+                </article>
               </div>
 
-              <h3 class="sub-heading">逐案例的结果与验证方式</h3>
-              <div class="evidence" id="evidenceTable"></div>
+              <div class="evidence-head-bar">
+                <h3 class="sub-heading">逐案例验收矩阵 <small>点击任意卡片展开完整验收项</small></h3>
+                <div class="filter-bar" role="group" aria-label="按验证方式筛选证据">
+                  <button class="filter-chip" type="button" data-proof-filter="all" aria-pressed="true">全部 06</button>
+                  <button class="filter-chip" type="button" data-proof-filter="gate" aria-pressed="false">评测与门禁</button>
+                  <button class="filter-chip" type="button" data-proof-filter="replay" aria-pressed="false">回放与试排</button>
+                  <button class="filter-chip" type="button" data-proof-filter="cross" aria-pressed="false">链路与多源比对</button>
+                </div>
+              </div>
+              <div class="evidence-matrix" id="evidenceTable" aria-live="polite"></div>
             </div>
           </div>
           <div class="view__next"><span class="eyebrow">下一节</span><a class="tlink" href="#experience">03 经历 <span aria-hidden="true">→</span></a></div>
@@ -137,54 +222,22 @@
               <p>先在一线处理节点、协同和验收，再把同一套方法用到系统上。下面是时间线，以及一线经验具体迁移成了系统里的什么。</p>
             </div>
             <div class="reveal">
-              <ol class="xp">
-                <li>
-                  <span class="eyebrow">2025.07 — 至今</span>
-                  <div>
-                    <h3>综合解决方案实施经理 · 海外 B 端项目<small>Halfaya 11kV 项目</small></h3>
-                    <p>推进复杂节点交付、跨文化协同与合规验收；同时梳理跨国结算中的计价、审批与审计口径。</p>
-                    <ul class="bullets">
-                      <li>跟进交付节点与多方进场安排，处理人员、工序和时间窗口的冲突。</li>
-                      <li>对接客户与供应商的验收标准，把口头约定落成可检查的清单。</li>
-                      <li>梳理跨国结算链路：计价规则、审批层级、审计需要留的证据。</li>
-                      <li>在业务空隙里把重复环节做成工具：排班 Skill、日报生成、制度问答。</li>
-                    </ul>
-                  </div>
-                  <aside><b>带走的方法</b>把一线交付的范围、规则和验收方法迁移到系统设计：范围先说清，规则写成判断，验收用回放。</aside>
-                </li>
-                <li>
-                  <span class="eyebrow">PoC 复盘</span>
-                  <div>
-                    <h3>跨国结算 PDF 账单自动化探索<small>解析规则与财务验收门槛验证</small></h3>
-                    <p>完成账单解析与规则处理的概念验证，但没有进入正式流程。</p>
-                    <ul class="bullets">
-                      <li>做了什么：按供应商模板解析 PDF 账单字段，接规则校验与汇总输出。</li>
-                      <li>卡在哪里：OCR 准确率达不到财务级要求；供应商模板频繁变化，每次都要改解析规则。</li>
-                      <li>为什么停：维护成本高于节省的人工，ROI 不成立。</li>
-                      <li>留下什么：财务级自动化的验收门槛清单，以及「先算维护成本再做自动化」的判断。</li>
-                    </ul>
-                  </div>
-                  <aside><b>为什么叫停</b>能说清为什么停，和能说清为什么做一样重要。这个结论后来直接影响了日报引擎「只做模板化、不做 OCR」的范围选择。</aside>
-                </li>
-                <li class="xp--edu">
-                  <span class="eyebrow">2022.09 — 2025.06</span>
-                  <div><h3>重庆大学 · 硕士<small>985 / 211 / 双一流</small></h3></div>
-                  <aside></aside>
-                </li>
-                <li class="xp--edu">
-                  <span class="eyebrow">2018.09 — 2022.06</span>
-                  <div><h3>燕山大学 · 本科</h3></div>
-                  <aside></aside>
-                </li>
-              </ol>
+              <div class="timeline-workbench" aria-label="交互式经历时间轴">
+                <div class="timeline-rail-wrap">
+                  <div class="timeline-track" aria-hidden="true"><div id="timelineFill" class="timeline-track__fill"></div></div>
+                  <div id="timelineRail" class="timeline-rail" role="tablist" aria-label="选择经历阶段"></div>
+                </div>
+                <div id="timelineStage" class="timeline-stage" role="tabpanel" aria-live="polite"></div>
+              </div>
 
-              <h3 class="sub-heading">一线经验 → 系统设计</h3>
-              <dl class="transfer">
-                <div><dt>一线：多方进场与人员排期要避开撞期</dt><dd>实现：排班保存前的冲突阻断、revision 并发保护，Skill 与网页共用同一受控接口<a href="./cases/work-calendar/" data-track="case_open" data-track-label="xp-calendar">项目排班协同系统 →</a></dd></div>
-                <div><dt>一线：日结节点前要把当日表、模板和异常合成可提交日报</dt><dd>实现：字段映射、模板渲染、异常清单与历史模板回放<a href="./cases/daily-report-engine/" data-track="case_open" data-track-label="xp-report">日报自动化生成引擎 →</a></dd></div>
-                <div><dt>一线：不同角色只能看到授权范围内的制度与流程</dt><dd>实现：ACL 前置、授权证据引用、无证据时受控拒答<a href="./cases/enterprise-policy-rag/" data-track="case_open" data-track-label="xp-rag">企业制度 RAG →</a></dd></div>
-                <div><dt>一线：发薪、报价、换算要有可追溯的口径</dt><dd>实现：拆分规则共用、余数校验、多源比对与降级提示<a href="./cases/money-distribute/" data-track="case_open" data-track-label="xp-money">轻松配钞 / 汇率换算 →</a></dd></div>
-              </dl>
+              <div class="bridge-head">
+                <h3 class="sub-heading">一线经验 → 系统设计 <small>拨动开关或点击卡片透视「卡点 vs 解法」</small></h3>
+                <div class="bridge-toggle" role="group" aria-label="全局切换现场与系统视角">
+                  <button id="bridgeModeField" class="filter-chip" type="button" aria-pressed="true">一线卡点</button>
+                  <button id="bridgeModeSystem" class="filter-chip" type="button" aria-pressed="false">系统解法</button>
+                </div>
+              </div>
+              <div id="bridgeGrid" class="bridge-grid"></div>
             </div>
           </div>
           <div class="view__next"><span class="eyebrow">下一节</span><a class="tlink" href="#work">04 案例 <span aria-hidden="true">→</span></a></div>
@@ -254,74 +307,16 @@
               <p>系统的价值常常藏在“保存之前”的那个判断里：有没有看见冲突、解释原因，并给出可执行的下一步。下面是我做每个项目的五步，以及每一步留下的交付物。</p>
             </div>
             <div class="reveal">
-              <ol class="steps">
-                <li>
-                  <span class="eyebrow">Step 01</span>
-                  <h3>找到值得自动化的环节</h3>
-                  <p>从审批、结算、排班、日报这些真实链路里，找重复、易错、口径不一致的那一步；先算收益和维护成本，算不过来的不做。</p>
-                  <small>交付物：环节清单 · 收益 / 成本判断</small>
-                </li>
-                <li>
-                  <span class="eyebrow">Step 02</span>
-                  <h3>把业务约束写成规则</h3>
-                  <p>流程图、字段口径表、异常类型、冲突规则。业务约束要能被系统执行，而不是停在需求文档的形容词里。</p>
-                  <small>交付物：流程图 · 字段口径表 · 冲突与异常规则</small>
-                </li>
-                <li>
-                  <span class="eyebrow">Step 03</span>
-                  <h3>做能跑的原型和 Agent</h3>
-                  <p>上线版本和代码仓库。涉及模型的部分，写清楚它能做什么、不能做什么：模型提候选，服务端先判断，用户确认才写入；工具调用和权限由代码裁决，不靠提示词。</p>
-                  <small>交付物：上线版本 · 仓库 · Skill / 工具边界说明</small>
-                </li>
-                <li>
-                  <span class="eyebrow">Step 04</span>
-                  <h3>用回放和门禁验收</h3>
-                  <p>历史模板回放、脱敏试排、多源交叉比对、回归门禁。结果用能重跑的方式证明，而不是一次演示。</p>
-                  <small>交付物：验收口径 · 回放样例 · 回归用例</small>
-                </li>
-                <li>
-                  <span class="eyebrow">Step 05</span>
-                  <h3>写清边界，必要时叫停</h3>
-                  <p>每个案例都有「风险与边界」和「复盘」。做不成的方向写清楚为什么停，这个结论会直接影响下一个项目的范围。</p>
-                  <small>交付物：边界说明 · 复盘结论</small>
-                </li>
-              </ol>
+              <div class="pipeline-workbench" aria-label="五步工程方法交互管道">
+                <div class="pipeline-rail-wrap">
+                  <div class="pipeline-track" aria-hidden="true"><div id="pipelineFill" class="pipeline-track__fill"></div></div>
+                  <div id="pipelineRail" class="pipeline-rail" role="tablist" aria-label="选择方法步骤"></div>
+                </div>
+                <div id="pipelineStage" class="pipeline-stage" role="tabpanel" aria-live="polite"></div>
+              </div>
 
-              <h3 class="sub-heading">三类交付物，每类都有能点开的例子</h3>
-              <ol class="method">
-                <li>
-                  <span class="eyebrow">01</span>
-                  <h3>流程与规则</h3>
-                  <div>
-                    <p>流程图、字段口径表、异常类型和冲突规则，把业务约束拆成系统能执行的判断。</p>
-                    <a href="./cases/work-calendar/" data-track="case_open" data-track-label="approach-calendar">例：项目排班的保存前冲突阻断 <span aria-hidden="true">↗</span></a>
-                  </div>
-                </li>
-                <li>
-                  <span class="eyebrow">02</span>
-                  <h3>原型与 Agent</h3>
-                  <div>
-                    <p>能点开的上线版本和代码仓库；涉及模型的部分，写清楚它能做什么、不能做什么。</p>
-                    <a href="./cases/enterprise-policy-rag/" data-track="case_open" data-track-label="approach-rag">例：企业制度 RAG 的权限前置与拒答 <span aria-hidden="true">↗</span></a>
-                  </div>
-                </li>
-                <li>
-                  <span class="eyebrow">03</span>
-                  <h3>验收与复盘</h3>
-                  <div>
-                    <p>模板回放、回归门禁和边界说明；做不成的方向，也会写清楚为什么叫停。</p>
-                    <a href="./cases/daily-report-engine/" data-track="case_open" data-track-label="approach-report">例：日报引擎的历史模板回放 <span aria-hidden="true">↗</span></a>
-                  </div>
-                </li>
-              </ol>
-
-              <h3 class="sub-heading">四条不让步的原则</h3>
-              <ul class="principles">
-                <li><strong>服务端先判断，模型提候选，人确认才写入。</strong><span>排班 Skill 不拥有绕过规则的特权；安全性不依赖提示词。</span></li>
-                <li><strong>权限在检索之前，不在回答之后。</strong><span>企业制度 RAG 先按角色过滤语料，再做检索和引用；无证据就受控拒答。</span></li>
-                <li><strong>数字要能重跑。</strong><span>4h → 6min 来自历史模板回放，不是演示环境；给不出数字就写定性结论或「待观测」。</span></li>
-                <li><strong>算不过维护成本的自动化，不做。</strong><span>PDF 账单 PoC 因此叫停；日报引擎因此只做模板化、不做 OCR。</span></li>
-              </ul>
+              <h3 class="sub-heading">四条不让步的工程红线 <small>点击按钮触发一次微型压力测试</small></h3>
+              <div id="guardrailGrid" class="guardrail-grid"></div>
             </div>
           </div>
           <div class="view__next"><span class="eyebrow">下一节</span><a class="tlink" href="#contact">06 联系 <span aria-hidden="true">→</span></a></div>
@@ -365,6 +360,6 @@
       </main>
     </div>
     <script type="module" src="analytics.js?v=20261201-perf1"></script>
-    <script type="module" src="script.js?v=20261204-color"></script>
+    <script type="module" src="script.js?v=20261204-interactive"></script>
   </body>
 </html>
